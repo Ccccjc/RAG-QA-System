@@ -1,0 +1,51 @@
+# RAG 知识库问答系统 - 后端依赖
+
+# Web 框架
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+
+# 数据库
+sqlalchemy[asyncio]==2.0.25
+aiosqlite==0.19.0
+aiomysql==0.2.0
+pymysql==1.1.0
+
+# Redis
+redis==5.0.1
+aioredis==2.0.1
+
+# Pydantic
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# LangChain
+langchain==0.1.0
+langchain-community==0.0.10
+langchain-core==0.1.10
+
+# 向量数据库
+chromadb==0.4.22
+numpy==1.26.3
+
+# 文档处理
+pypdf==4.0.1
+python-docx==1.1.0
+beautifulsoup4==4.12.3
+requests==2.31.0
+
+# 智谱 AI
+zhipuai==2.0.1
+
+# 通义千问
+dashscope==1.14.0
+
+# 工具
+python-dotenv==1.0.0
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# 开发工具
+pytest==7.4.4
+pytest-asyncio==0.23.3
+httpx==0.26.0
