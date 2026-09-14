@@ -1,0 +1,81 @@
+name: CI
+
+# 两个门禁：
+#   1. test        —— 全量单元测试（不需要任何 API Key，LLM/Embedding 走 Mock）
+#   2. eval-dataset —— 评估语料与题集的自洽性校验（同样不需要 API Key）
+#
+# 第 2 个门禁是刻意加的：题集里的 expected_facts 必须逐字存在于声明的文档中，
+# 否则「文档级召回」会被系统性低估/高估，而**指标不会报错**。
+# 把这种「静默错误」挡在 CI 里，比等出报告时人工发现可靠。
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # 显式留空：CI 里没有密钥，LLM / Embedding 应走 Mock 模式。
+  # 若某个测试依赖真实外部服务，它会在这里暴露出来——这是有意为之。
+  DASHSCOPE_API_KEY: ""
+  ZHIPU_API_KEY: ""
+  LLM_PROVIDER: qwen
+
+jobs:
+  test:
+    name: 测试（py${{ matrix.python-version }} / ${{ matrix.os }}）
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11"]
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 运行测试
+        run: python -m pytest -q
+
+  eval-dataset:
+    name: 评估题集自洽性
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # 校验失败会以非零退出码结束（run_eval.main 返回 1），CI 据此拦截。
+      - name: 校验语料与题集（事实片段需逐字存在、相关文档需唯一）
+        run: python -m evals.run_eval --validate-only
