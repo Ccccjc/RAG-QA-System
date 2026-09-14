@@ -16,7 +16,11 @@
 - 🤖 **智能体**：意图分类（知识查询/闲聊/超范围/需澄清）+ 工具注册表 + ReAct 推理循环
   - **原生 Function Calling**：工具以 JSON Schema 下发，模型返回结构化 `tool_calls`，
     参数不再靠正则解析；不支持工具协议的模型（如 Mock 模式）自动回退到文本 ReAct 协议
-  - 非流式与流式（`/agent/stream`）**共用同一套循环**，行为一致
+  - 非流式与流式**共用协议选择与工具执行逻辑**：`_execute_tool_call` /
+    `_build_native_messages` / `_build_prompt` / `_force_final_answer` 等 helper
+    为两条路径共用，差别只在本轮结果是「返回」还是「yield 成事件」；
+    循环体本身是 `_run_*` / `_stream_*` 四个方法（原生 / 文本 × 非流式 / 流式），
+    细节见 [docs/AGENT_DESIGN.md](docs/AGENT_DESIGN.md) §3.4
   - 显式 `AgentState`：持有步骤记录、原生消息序列与成本计量（步数 / 工具调用数 / prompt 字符数）
 - ⚡ **流式输出**：`/chat/stream` 与 `/agent/stream`（SSE，结构化 JSON 事件）
 - 🔐 **鉴权与隔离**：JWT 鉴权可开关；开启后会话与文档按用户隔离（**含向量检索层过滤**）
