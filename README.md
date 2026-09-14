@@ -136,8 +136,14 @@ uvicorn app.main:app --reload
 
 ### 3. Docker 启动
 
+compose 只编排 **MySQL + Redis + 后端**（**不含前端** —— `frontend/` 没有 Dockerfile，
+按第 4 节本地起，指向 `http://localhost:8000`）。
+
 ```bash
-# 可选：export ZHIPU_API_KEY=... / DASHSCOPE_API_KEY=...
+# 可选：填了 Key 才走真实模型。provider 默认是 zhipu，
+# 要用通义千问得**同时**改 LLM_PROVIDER —— 只导出 DASHSCOPE_API_KEY 的话，
+# LLM_PROVIDER 仍是 zhipu 而 zhipu Key 为空，会静默退成 Mock 模式。
+export LLM_PROVIDER=qwen DASHSCOPE_API_KEY=sk-xxx
 docker-compose up -d
 docker-compose logs -f backend
 ```

@@ -37,10 +37,13 @@
 ```bash
 cd backend
 python -m pytest --collect-only -q          # 用例数（别用 grep "def test_"，会漏参数化用例）
-find app -name "*.py" | xargs wc -l        # 后端行数
-wc -l ../frontend/*.py                     # 前端行数
+find app -name "*.py" | xargs wc -l | tail -1                                    # 后端 app/ 行数
+find ../frontend -name "*.py" -not -path "*__pycache__*" | xargs wc -l | tail -1  # 前端行数
 python -m evals.run_eval --validate-only    # 评估语料与题集规模
 ```
+
+> 前端行数**不能**写 `wc -l ../frontend/*.py` —— 那只匹配到 `frontend/app.py`（387 行），
+> 会漏掉 `services/` 与 `utils/` 下的 6 个文件，得出 387 而不是 879。
 
 当前基线（2026-09-14）：后端 **8581 行**、前端 **879 行**（`frontend/` 全部 7 个 .py）、**246 个用例 / 12 个测试文件**、
 评估语料 **45 篇 / 104 chunk**、题集 **209 题**。
