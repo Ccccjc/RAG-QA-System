@@ -1,105 +1,145 @@
 """
-LLM 工厂类
-根据配置自动选择使用智谱或通义千问
-支持 LLM 和 Embedding 独立配置
+LLM / Embedding 工厂层（Factory Layer）
+=====================================
+
+按配置装配 LLM 与 Embedding 实例，并统一「是否可用 Mock」的判定逻辑。
+
+工厂是唯一知道「如何把配置 → 实例」的地方：
+- 业务层只依赖 `BaseLLM` 协议与 `Embeddings` 接口
+- 具体厂商（zhipu / qwen）由 `app.ai.providers` 注册表描述
+- 新增厂商只需改注册表与 config，工厂无需改动
+
+返回值说明
+----------
+- `create_llm`：返回实现 BaseLLM 协议的实例（OpenAICompatibleLLM）
+- `create_embedding`：返回 CachedNormalizedEmbeddings 装饰器
+  （内含归一化 + Redis 缓存），业务层无感
+
+Embedding 命名空间必须带 provider:model：
+不同模型的向量空间不同，共用命名空间会在切换模型后静默读到旧模型向量。
 """
-from typing import Union, Optional, Iterator, Protocol, runtime_checkable
+from __future__ import annotations
 
+from typing import Optional
+
+from app.ai.embeddings.cached_embedding import CachedNormalizedEmbeddings
+from app.ai.embeddings.openai_compatible import OpenAICompatibleEmbedding
+from app.ai.llm.base import BaseLLM
+from app.ai.llm.openai_compatible import OpenAICompatibleLLM
+from app.ai.providers import get_provider_spec
 from app.core.config import settings
-from app.ai.llm.zhipu_llm import ZhipuLLM
-from app.ai.llm.qwen_llm import QwenLLM
-from app.ai.embeddings.zhipu_embedding import ZhipuEmbedding
-from app.ai.embeddings.qwen_embedding import QwenEmbedding
+from app.core.exceptions import ProviderNotConfiguredException
+from app.core.logging import get_logger
 
-
-@runtime_checkable
-class BaseLLM(Protocol):
-    """LLM 提供商的统一协议接口"""
-    def invoke(self, prompt: str) -> str: ...
-    async def ainvoke(self, prompt: str) -> str: ...
-    def stream(self, prompt: str) -> Iterator[str]: ...
+logger = get_logger(__name__)
 
 
 class LLMFactory:
-    """LLM 工厂类"""
+    """LLM / Embedding 工厂"""
 
     @staticmethod
     def create_llm(
-        provider: str = None,
-        api_key: str = None,
-        model: str = None,
-        temperature: float = 0.7,
-        max_tokens: int = 2048
-    ) -> Union[ZhipuLLM, QwenLLM]:
+        provider: Optional[str] = None,
+        api_key: Optional[str] = None,
+        base_url: Optional[str] = None,
+        model: Optional[str] = None,
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        allow_mock: bool = True,
+    ) -> BaseLLM:
         """
         创建 LLM 实例
 
         Args:
-            provider: 提供商 (zhipu/qwen)，默认从配置读取
-            api_key: API Key，默认从配置读取
-            model: 模型名称
-            temperature: 温度参数
+            provider: 提供商 key（zhipu/qwen），默认取 settings.LLM_PROVIDER
+            api_key: 覆盖配置中的 API Key
+            base_url: 覆盖配置中的端点
+            model: 覆盖配置中的模型名
+            temperature: 采样温度
             max_tokens: 最大 token 数
-
-        Returns:
-            LLM 实例
+            allow_mock: 未配置 Key 时是否允许降级为 Mock。
+                        生产环境可传 False，让缺配置时直接抛异常而非静默降级。
         """
-        provider = provider or settings.LLM_PROVIDER
+        provider = (provider or settings.LLM_PROVIDER or "zhipu").strip().lower()
+        spec = get_provider_spec(provider)
 
-        if provider == "qwen":
-            return QwenLLM(
-                api_key=api_key or settings.DASHSCOPE_API_KEY,
-                model=model or settings.QWEN_MODEL,
-                temperature=temperature,
-                max_tokens=max_tokens
-            )
-        else:  # 默认使用智谱
-            return ZhipuLLM(
-                api_key=api_key or settings.ZHIPU_API_KEY,
-                model=model or settings.ZHIPU_MODEL,
-                temperature=temperature,
-                max_tokens=max_tokens
-            )
+        resolved_key = api_key or settings.get_provider_api_key(provider)
+        resolved_url = base_url or settings.get_provider_base_url(provider) or ""
+        resolved_model = model or settings.get_provider_model(provider) or ""
+
+        if not resolved_key and not allow_mock:
+            raise ProviderNotConfiguredException(provider)
+
+        return OpenAICompatibleLLM(
+            api_key=resolved_key,
+            base_url=resolved_url,
+            model=resolved_model,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
 
     @staticmethod
     def create_embedding(
-        provider: str = None,
-        api_key: str = None,
-        model: str = None
-    ) -> Union[ZhipuEmbedding, QwenEmbedding]:
+        provider: Optional[str] = None,
+        api_key: Optional[str] = None,
+        base_url: Optional[str] = None,
+        model: Optional[str] = None,
+        use_cache: bool = True,
+    ) -> CachedNormalizedEmbeddings:
         """
-        创建 Embedding 实例
+        创建 Embedding 实例（带 L2 归一化 + Redis 缓存装饰器）
 
         Args:
-            provider: 提供商 (zhipu/qwen)，默认从配置读取
-                      如果未指定，则跟随 LLM_PROVIDER
-            api_key: API Key，默认从配置读取
-            model: 模型名称
-
-        Returns:
-            Embedding 实例
+            provider: 提供商 key，默认跟随 settings.resolved_embedding_provider
+            api_key: 覆盖配置中的 API Key
+            base_url: 覆盖配置中的端点
+            model: 覆盖配置中的 Embedding 模型名
+            use_cache: 是否启用缓存装饰器。
+                       关闭后仅做归一化（排查问题时有用）
         """
-        # Embedding 提供商：优先使用 EMBEDDING_PROVIDER，否则跟随 LLM_PROVIDER
-        provider = provider or settings.EMBEDDING_PROVIDER or settings.LLM_PROVIDER
+        provider = (provider or settings.resolved_embedding_provider).strip().lower()
+        spec = get_provider_spec(provider)
 
-        if provider == "qwen":
-            return QwenEmbedding(
-                api_key=api_key or settings.DASHSCOPE_API_KEY,
-                model=model or settings.QWEN_EMBEDDING_MODEL
+        resolved_key = api_key or settings.get_provider_api_key(provider)
+        resolved_url = base_url or settings.get_provider_base_url(provider) or ""
+        resolved_model = (
+            model or settings.get_provider_embedding_model(provider) or ""
+        )
+
+        delegate = OpenAICompatibleEmbedding(
+            api_key=resolved_key,
+            base_url=resolved_url,
+            model=resolved_model,
+            dimension=spec.embedding_dimension,
+        )
+
+        if not use_cache:
+            # 未启用缓存时也走归一化装饰器（禁用缓存，仅保留归一化语义）
+            # 通过传入一个禁用的缓存实例实现，行为与「只归一化」一致
+            from app.core.cache import EmbeddingCache
+
+            no_cache = EmbeddingCache(enabled=False)
+            return CachedNormalizedEmbeddings(
+                delegate=delegate,
+                namespace=f"{provider}:{resolved_model}",
+                cache=no_cache,
             )
-        else:  # 默认使用智谱
-            return ZhipuEmbedding(
-                api_key=api_key or settings.ZHIPU_API_KEY,
-                model=model or settings.ZHIPU_EMBEDDING_MODEL
-            )
+
+        return CachedNormalizedEmbeddings(
+            delegate=delegate,
+            namespace=f"{provider}:{resolved_model}",
+        )
 
 
+# --------------------------------------------------------------------------- #
 # 便捷函数
-def get_llm() -> Union[ZhipuLLM, QwenLLM]:
-    """获取 LLM 实例"""
+# --------------------------------------------------------------------------- #
+
+def get_llm() -> BaseLLM:
+    """获取 LLM 实例（从配置装配）"""
     return LLMFactory.create_llm()
 
 
-def get_embedding() -> Union[ZhipuEmbedding, QwenEmbedding]:
-    """获取 Embedding 实例"""
+def get_embedding() -> CachedNormalizedEmbeddings:
+    """获取 Embedding 实例（归一化 + 缓存）"""
     return LLMFactory.create_embedding()

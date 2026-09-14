@@ -1,6 +1,16 @@
 """
-向量化引擎模块
-"""
-from app.ai.embeddings.zhipu_embedding import ZhipuEmbedding
+Embedding 层（Embedding Layer）
 
-__all__ = ["ZhipuEmbedding"]
+对外暴露 OpenAI 兼容实现与归一化缓存装饰器。
+"""
+from app.ai.embeddings.cached_embedding import (
+    CachedNormalizedEmbeddings,
+    l2_normalize,
+)
+from app.ai.embeddings.openai_compatible import OpenAICompatibleEmbedding
+
+__all__ = [
+    "OpenAICompatibleEmbedding",
+    "CachedNormalizedEmbeddings",
+    "l2_normalize",
+]
