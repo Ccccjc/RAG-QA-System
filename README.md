@@ -1,57 +1,77 @@
-# 基于RAG的企业知识库智能问答系统
+# 基于 RAG 的企业知识库智能问答系统
 
-一个支持多轮对话与溯源的企业级知识库问答系统。
+支持多轮对话与溯源的知识库问答系统。提供两条问答链路：
+
+- **RAG 管道**（`/chat`）：检索 → 拼接 Prompt → 生成，快而稳，答案带引用来源
+- **ReAct Agent**（`/agent`）：意图路由 → 工具调用 → 观察 → 作答，SSE 流式推送推理过程
 
 ## 功能特性
 
-- 📄 **文档管理**：支持 PDF、TXT 文档上传与解析
-- 🔍 **智能检索**：基于向量相似度的语义检索
-- 💬 **多轮对话**：支持上下文理解的连续问答
-- 📚 **来源溯源**：每个答案附带引用来源
-- 🎯 **高精度回答**：基于 RAG 技术的精准问答
+- 📄 **文档管理**：PDF / TXT / DOCX / Markdown 上传、解析、切分、向量化
+- 🔍 **语义检索**：向量召回 +（可选）MMR 去冗余 + 内容去重 + 余弦阈值过滤
+  - 可选**重排层**（`RERANK_STRATEGY=llm`）：检索 → 阈值 → LLM 重排 → 截断；
+    重排只改顺序不改分，阈值语义不漂移
+- 💬 **多轮对话**：会话历史 + 情节记忆摘要压缩 + 上下文字符预算
+- 📚 **来源溯源**：回答附带引用片段、文档名/页码与相似度
+- 🤖 **智能体**：意图分类（知识查询/闲聊/超范围/需澄清）+ 工具注册表 + ReAct 推理循环
+  - **原生 Function Calling**：工具以 JSON Schema 下发，模型返回结构化 `tool_calls`，
+    参数不再靠正则解析；不支持工具协议的模型（如 Mock 模式）自动回退到文本 ReAct 协议
+  - 非流式与流式（`/agent/stream`）**共用同一套循环**，行为一致
+  - 显式 `AgentState`：持有步骤记录、原生消息序列与成本计量（步数 / 工具调用数 / prompt 字符数）
+- ⚡ **流式输出**：`/chat/stream` 与 `/agent/stream`（SSE，结构化 JSON 事件）
+- 🔐 **鉴权与隔离**：JWT 鉴权可开关；开启后会话与文档按用户隔离（**含向量检索层过滤**）
+- 🛡️ **工程化**：Embedding 缓存（Redis，fail-open + 熔断自愈）、LLM/Embedding 统一指数退避重试、
+  统一异常层、结构化日志、路径锚定、上下文预算、向量写入失败的补偿删除
+- 📊 **可观测性**：请求级 trace id（日志可串联）、HTTP/LLM/Embedding/Agent 指标聚合
 
 ## 技术栈
 
 | 层级 | 技术 |
 |------|------|
-| 后端框架 | FastAPI |
-| 数据库 | MySQL 8.0 |
-| 向量数据库 | Chroma |
-| 缓存 | Redis |
-| LLM | 智谱 GLM-5 |
-| RAG 框架 | LangChain |
+| 后端框架 | FastAPI + SQLAlchemy 2.0（async ORM） |
+| 数据库 | SQLite（默认，零依赖） / MySQL 8.0 |
+| 向量数据库 | Chroma 1.x |
+| LLM / Embedding | OpenAI 兼容协议（智谱 GLM / 阿里云百炼·通义千问，可切换） |
+| 缓存 | Redis（Embedding 向量缓存；不可用时自动降级） |
+| Agent 编排 | 自研 ReAct（不依赖 LangGraph） |
+| LangChain | langchain-core / langchain-text-splitters / langchain-chroma（模块化，不装单体包） |
+| 前端 | Streamlit |
 
 ## 项目结构
 
 ```
-rag-system/
-├── backend/                    # 后端项目
+.
+├── backend/
 │   ├── app/
-│   │   ├── api/               # API 层
-│   │   │   └── v1/
-│   │   │       ├── documents.py
-│   │   │       ├── chat.py
-│   │   │       └── health.py
-│   │   ├── services/          # 业务逻辑层
-│   │   ├── ai/                # AI 模块
-│   │   │   ├── loaders/       # 文档加载器
-│   │   │   ├── splitters/     # 文本切分器
-│   │   │   ├── embeddings/    # 向量化
-│   │   │   ├── retrievers/    # 检索器
-│   │   │   ├── chains/        # RAG 链
-│   │   │   └── llm/           # LLM 调用
-│   │   ├── models/            # 数据模型
-│   │   ├── schemas/           # Pydantic 模式
-│   │   ├── repositories/      # 数据访问层
-│   │   ├── core/              # 核心配置
-│   │   └── main.py            # 应用入口
-│   ├── tests/                 # 测试
+│   │   ├── api/                 # 路由层
+│   │   │   ├── deps.py          # 依赖注入（Repository / Service / 当前用户）
+│   │   │   ├── middleware.py    # 请求日志中间件
+│   │   │   └── v1/              # auth / documents / chat / agent / health
+│   │   ├── services/            # 业务逻辑（chat / agent / document / auth）
+│   │   ├── repositories/        # 数据访问（含按用户隔离的过滤）
+│   │   ├── models/              # SQLAlchemy 模型（单一 Base + Mixin）
+│   │   ├── schemas/             # Pydantic 2.x 模式
+│   │   ├── db/session.py        # 引擎 / 会话工厂 / 建表 / 轻量补列迁移
+│   │   ├── core/                # config / security / cache / logging / exceptions
+│   │   ├── utils/retry.py       # LLM / Embedding 统一重试
+│   │   └── ai/
+│   │       ├── providers.py     # 供应商注册表
+│   │       ├── llm_factory.py   # LLM / Embedding 装配
+│   │       ├── llm/             # BaseLLM 协议 + OpenAI 兼容实现
+│   │       ├── embeddings/      # OpenAI 兼容 Embedding + 归一化/缓存装饰器
+│   │       ├── vectorstore/     # Chroma 单例
+│   │       ├── loaders/         # pdf / txt / docx / markdown / web
+│   │       ├── splitters/       # 递归切分（稳定 chunk_id）
+│   │       ├── retrievers/      # 向量检索（余弦换算 / MMR / 去重）
+│   │       ├── chains/          # RAG 链（含上下文预算）
+│   │       ├── agents/          # ReAct / 意图分类 / 三层记忆
+│   │       ├── tools/           # 工具注册表 + 内置工具
+│   │       └── context.py       # 上下文预算工具
+│   ├── tests/                   # pytest（API / 上传回归 / 缓存 / 检索数学 / P0 回归）
 │   ├── requirements.txt
-│   └── Dockerfile
-│
-├── frontend/                   # 前端项目
-├── docker-compose.yml
-└── README.md
+│   └── .env.example
+├── frontend/                    # Streamlit 前端
+└── docker-compose.yml
 ```
 
 ## 快速开始
@@ -59,97 +79,186 @@ rag-system/
 ### 1. 环境准备
 
 ```bash
-# 克隆项目
-cd rag-system
-
-# 复制环境配置
 cp backend/.env.example backend/.env
-
-# 编辑 .env 文件，填入你的 API Key
+# 编辑 backend/.env，填入 API Key（不填则 LLM/Embedding 走 Mock 模式，可跑通全链路）
 ```
 
-### 2. 使用 Docker 启动
+### 2. 本地开发
 
 ```bash
-# 启动所有服务
-docker-compose up -d
-
-# 查看日志
-docker-compose logs -f backend
-```
-
-### 3. 本地开发
-
-```bash
-# 安装依赖
 cd backend
 pip install -r requirements.txt
 
-# 初始化数据库
-python init_db.py
-
-# 启动服务
+# 启动服务（启动时自动建表）
 uvicorn app.main:app --reload
 ```
 
-### 4. 访问服务
+### 3. Docker 启动
+
+```bash
+# 可选：export ZHIPU_API_KEY=... / DASHSCOPE_API_KEY=...
+docker-compose up -d
+docker-compose logs -f backend
+```
+
+### 4. 前端（可选）
+
+```bash
+cd frontend
+pip install -r requirements.txt
+# 如后端开启了鉴权，需先在 .env 配置 AUTH_TOKEN（由 /auth/login 获取）
+streamlit run app.py
+```
+
+前端提供两种问答模式（侧边栏切换）：
+
+- **RAG 问答** —— 调 `/chat/stream`，逐字流式返回，附引用来源
+- **Agent 问答** —— 调 `/agent/stream`，实时展示推理过程（意图/思考/行动/观察）
+
+> 未配置 API Key 时后端进入 **Mock 模式**：
+> - Embedding 用**词法重叠**的占位实现（token 带符号哈希），检索能真正命中相关片段，
+>   因此无 Key 也能完整演示「上传文档 → 提问 → 溯源」链路；
+> - LLM 返回带说明的占位回复（不具备真实生成能力）；
+> - 该模式下相似度阈值自动切换为 `MIN_SIMILARITY_THRESHOLD_MOCK`（默认 0.1），
+>   因为词法向量的余弦量纲远低于真实 Embedding。
+
+### 5. 访问
 
 - API 文档：http://localhost:8000/docs
 - ReDoc：http://localhost:8000/redoc
 
 ## API 接口
 
+### 认证
+
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| POST | `/api/v1/auth/register` | 注册 |
+| POST | `/api/v1/auth/login` | 登录，返回 JWT |
+
+> `AUTH_ENABLED=False`（默认）时接口免登录；置为 `True` 后，会话与文档按用户隔离。
+
 ### 文档管理
 
 | 方法 | 路径 | 描述 |
 |------|------|------|
-| POST | `/api/v1/documents/upload` | 上传文档 |
+| POST | `/api/v1/documents/upload` | 上传文档（pdf/txt/docx/md） |
 | GET | `/api/v1/documents` | 文档列表 |
 | GET | `/api/v1/documents/{id}` | 文档详情 |
-| DELETE | `/api/v1/documents/{id}` | 删除文档 |
+| DELETE | `/api/v1/documents/{id}` | 删除文档（同时清理向量与文件） |
 
-### 对话管理
+### 对话管理（RAG 管道）
 
 | 方法 | 路径 | 描述 |
 |------|------|------|
 | POST | `/api/v1/chat/query` | 发起问答 |
+| POST | `/api/v1/chat/stream` | 流式问答（SSE） |
 | POST | `/api/v1/chat/sessions` | 创建会话 |
 | GET | `/api/v1/chat/sessions` | 会话列表 |
 | GET | `/api/v1/chat/sessions/{id}` | 对话历史 |
 | DELETE | `/api/v1/chat/sessions/{id}` | 删除会话 |
 
-## 配置说明
+### 智能体
 
-主要配置项（`.env` 文件）：
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| POST | `/api/v1/agent/query` | Agent 问答（返回推理步骤） |
+| POST | `/api/v1/agent/stream` | Agent 流式问答（SSE 事件） |
 
-```bash
-# 智谱 AI API Key
-ZHIPU_API_KEY=your_api_key
+### 健康检查
 
-# 数据库配置
-MYSQL_HOST=localhost
-MYSQL_PASSWORD=your_password
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| GET | `/api/v1/health` | 存活检查 |
+| GET | `/api/v1/health/ping` | Ping |
+| GET | `/api/v1/health/cache-stats` | Embedding 缓存指标（命中率 / 熔断状态） |
+| GET | `/api/v1/health/metrics` | 指标快照（HTTP / LLM / Agent / 缓存） |
 
-# RAG 配置
-CHUNK_SIZE=500          # 文本切分大小
-CHUNK_OVERLAP=50        # 切分重叠
-RETRIEVE_TOP_K=5        # 检索数量
+### 可观测性
+
+- **请求 ID**：每个请求分配一个 `X-Request-ID`（若调用方传入则沿用），
+  注入日志上下文与响应头 —— 同一请求的所有日志行可用该 ID 串起来。
+  日志格式：`时间 | 级别 | request_id | 模块:行号 | 消息`
+- **指标**：`/health/metrics` 暴露计数器与耗时分布
+  - `http_requests_total{status=2xx|4xx|5xx}`、`http_request_seconds{path=...}`
+  - `llm_calls_total` / `llm_calls_failed_total` / `llm_latency_seconds`
+  - `embedding_calls_total` / `embedding_documents_total` / `embedding_latency_seconds`
+  - `agent_runs_total{intent=...}` / `agent_steps_total` / `agent_tool_calls_total`
+  - 路径中的 ID/UUID 会被折叠为 `{id}`，避免指标基数随数据量增长
+  - 指标是**进程内**的，多 worker 部署时每个进程各持一份，聚合交给采集端
+
+### SSE 事件格式
+
+`/chat/stream` 与 `/agent/stream` 均返回 `data: <JSON>` 帧，以 `data: [DONE]` 结束。
+
+```
+# /chat/stream
+data: {"type": "delta", "data": "回答片段"}
+
+data: {"type": "sources", "data": {"session_id": "...", "sources": [...]}}
+
+# /agent/stream（首帧为 session，客户端据此续接多轮对话）
+data: {"type": "session", "data": {"session_id": "..."}}
+
+data: {"type": "intent", "data": "knowledge_query"}
+
+data: [DONE]
 ```
 
-## 开发指南
+正文以 JSON 编码（而非裸文本），使换行被转义为 `\n`，避免被 SSE 当作帧边界
+而导致流式回答丢失换行。
 
-### 运行测试
+Agent 流的事件粒度是**「一步」而非「一个 token」**：每轮模型输出须先完整拿到，
+才能判断该轮是工具调用还是最终回答；`thought` / `action` / `observation`
+随每一步实时推送。`/chat/stream` 则是逐 token 的正文增量。
+
+## 配置说明
+
+完整配置项见 `backend/.env.example`，关键几项：
+
+```bash
+# 数据库：sqlite（默认）或 mysql
+DATABASE_TYPE=sqlite
+
+# 模型供应商：zhipu 或 qwen
+LLM_PROVIDER=zhipu
+ZHIPU_API_KEY=your_api_key
+
+# RAG
+CHUNK_SIZE=500            # 文本切分大小
+CHUNK_OVERLAP=50          # 切分重叠
+RETRIEVE_TOP_K=5          # 检索数量
+MIN_SIMILARITY_THRESHOLD=0.5   # 余弦相似度下限
+RETRIEVAL_STRATEGY=similarity # similarity 或 mmr
+RERANK_STRATEGY=none      # none（默认）或 llm
+
+# 鉴权（生产务必替换 SECRET_KEY）
+AUTH_ENABLED=False
+SECRET_KEY=change-this-secret-key-in-production
+```
+
+## 运行测试
 
 ```bash
 cd backend
-pytest tests/
+pytest
 ```
 
-### 代码规范
+测试覆盖：API 集成、文档上传回归（文件名一致 / 孤儿向量补偿 / 归属元数据）、
+Embedding 缓存（fail-open / 熔断自愈）、检索数值链路（归一化 / 余弦换算）、
+重排层（顺序 / 降级 / 阈值不漂移）、Agent 原生工具调用与文本协议回退、
+以及 P0/P1/P2 修复回归（SSE 帧 / MMR / 文档范围 / 记忆压缩 / 计算器安全 /
+启动安全自检 / 上下文预算 / 用户隔离 / 向量层过滤 / 补列迁移）。
 
-- 使用 Python 3.11+
-- 遵循 PEP 8 编码规范
-- 使用 type hints
+## 已知边界
+
+- 默认 `AUTH_ENABLED=False` 且使用 SQLite，面向本地开发与演示；
+  生产部署请开启鉴权、替换 `SECRET_KEY` 并切换 MySQL。
+- 未配置 API Key 时 LLM/Embedding 运行在 **Mock 模式**，
+  便于无密钥跑通全链路；LLM 侧返回占位文本，不具备真实生成能力。
+- 向量库与 Embedding 实现绑定：切换 `LLM_PROVIDER` / Embedding 模型，
+  或更换 Mock Embedding 实现后，向量空间不同，需重建索引
+  （删除 `vector_db/` 或重新上传文档）。
 
 ## License
 
