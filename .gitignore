@@ -40,3 +40,6 @@ requirements.legacy-*.txt
 .vscode/
 *.swp
 
+# ========== 评估索引（评估时自动重建的派生数据）==========
+backend/evals/.index/
+

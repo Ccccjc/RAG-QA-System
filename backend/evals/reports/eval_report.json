@@ -1,0 +1,921 @@
+{
+  "generated_at": "2026-09-14 11:34:12",
+  "environment": {
+    "llm_provider": "qwen",
+    "llm_model": "qwen-plus",
+    "embedding_provider": "qwen",
+    "embedding_model": "text-embedding-v2",
+    "embedding_is_mock": false,
+    "chunk_size": 500,
+    "chunk_overlap": 50,
+    "retrieve_top_k": 5,
+    "min_similarity_threshold": 0.35,
+    "min_similarity_threshold_mock": 0.1,
+    "retrieval_strategy": "similarity",
+    "enable_context_dedup": true,
+    "rerank_strategy": "none",
+    "vector_count": 16,
+    "corpus_dir": "D:\\project\\基于RAG的企业知识库智能问答系统（支持多轮对话与溯源）\\backend\\evals\\corpus",
+    "dataset": "D:\\project\\基于RAG的企业知识库智能问答系统（支持多轮对话与溯源）\\backend\\evals\\datasets\\qa_seed.jsonl"
+  },
+  "dataset": {
+    "total": 59,
+    "answerable": 51,
+    "no_answer": 8,
+    "categories": {
+      "single_fact": 48,
+      "cross_doc": 3,
+      "no_answer": 8
+    },
+    "corpus_dir": "evals\\corpus",
+    "dataset": "evals\\datasets\\qa_seed.jsonl"
+  },
+  "issues": [
+    "[WARN ] corpus: 语料偏小：top_k=10 已占索引向量数 16 的 62%，召回类指标会虚高，请不要直接把这组数字写进简历。"
+  ],
+  "comparisons": [
+    {
+      "name": "similarity + 内容去重",
+      "metrics": {
+        "1": {
+          "k": 1,
+          "threshold": 0.0,
+          "n_queries": 59,
+          "doc_recall": 0.7549,
+          "chunk_precision": 0.7843,
+          "mrr": 0.7843,
+          "ndcg": 0.7843,
+          "fact_hit": 0.7647,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 1.0
+        },
+        "3": {
+          "k": 3,
+          "threshold": 0.0,
+          "n_queries": 59,
+          "doc_recall": 0.9608,
+          "chunk_precision": 0.3399,
+          "mrr": 0.866,
+          "ndcg": 0.8889,
+          "fact_hit": 0.9608,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 3.0
+        },
+        "5": {
+          "k": 5,
+          "threshold": 0.0,
+          "n_queries": 59,
+          "doc_recall": 0.9608,
+          "chunk_precision": 0.2196,
+          "mrr": 0.866,
+          "ndcg": 0.9219,
+          "fact_hit": 0.9608,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 5.0
+        },
+        "10": {
+          "k": 10,
+          "threshold": 0.0,
+          "n_queries": 59,
+          "doc_recall": 1.0,
+          "chunk_precision": 0.1294,
+          "mrr": 0.8712,
+          "ndcg": 0.9781,
+          "fact_hit": 1.0,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 10.0
+        }
+      }
+    },
+    {
+      "name": "MMR + 内容去重",
+      "metrics": {
+        "1": {
+          "k": 1,
+          "threshold": 0.0,
+          "n_queries": 59,
+          "doc_recall": 0.7549,
+          "chunk_precision": 0.7843,
+          "mrr": 0.7843,
+          "ndcg": 0.7843,
+          "fact_hit": 0.7647,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 1.0
+        },
+        "3": {
+          "k": 3,
+          "threshold": 0.0,
+          "n_queries": 59,
+          "doc_recall": 0.951,
+          "chunk_precision": 0.3333,
+          "mrr": 0.866,
+          "ndcg": 0.8829,
+          "fact_hit": 0.9608,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 3.0
+        },
+        "5": {
+          "k": 5,
+          "threshold": 0.0,
+          "n_queries": 59,
+          "doc_recall": 0.951,
+          "chunk_precision": 0.2196,
+          "mrr": 0.866,
+          "ndcg": 0.9234,
+          "fact_hit": 0.9608,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 5.0
+        },
+        "10": {
+          "k": 10,
+          "threshold": 0.0,
+          "n_queries": 59,
+          "doc_recall": 0.951,
+          "chunk_precision": 0.1235,
+          "mrr": 0.866,
+          "ndcg": 0.9618,
+          "fact_hit": 0.9608,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 10.0
+        }
+      }
+    },
+    {
+      "name": "similarity + 不开启去重",
+      "metrics": {
+        "1": {
+          "k": 1,
+          "threshold": 0.0,
+          "n_queries": 59,
+          "doc_recall": 0.7549,
+          "chunk_precision": 0.7843,
+          "mrr": 0.7843,
+          "ndcg": 0.7843,
+          "fact_hit": 0.7647,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 1.0
+        },
+        "3": {
+          "k": 3,
+          "threshold": 0.0,
+          "n_queries": 59,
+          "doc_recall": 0.9608,
+          "chunk_precision": 0.3399,
+          "mrr": 0.866,
+          "ndcg": 0.8889,
+          "fact_hit": 0.9608,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 3.0
+        },
+        "5": {
+          "k": 5,
+          "threshold": 0.0,
+          "n_queries": 59,
+          "doc_recall": 0.9608,
+          "chunk_precision": 0.2196,
+          "mrr": 0.866,
+          "ndcg": 0.9219,
+          "fact_hit": 0.9608,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 5.0
+        },
+        "10": {
+          "k": 10,
+          "threshold": 0.0,
+          "n_queries": 59,
+          "doc_recall": 1.0,
+          "chunk_precision": 0.1294,
+          "mrr": 0.8712,
+          "ndcg": 0.9781,
+          "fact_hit": 1.0,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 10.0
+        }
+      }
+    }
+  ],
+  "sweeps": [
+    {
+      "name": "similarity + 内容去重",
+      "k": 5,
+      "current_threshold": 0.35,
+      "min_fact_hit": 0.85,
+      "recommended_threshold": 0.3,
+      "rows": [
+        {
+          "k": 5,
+          "threshold": 0.0,
+          "n_queries": 59,
+          "doc_recall": 0.9608,
+          "chunk_precision": 0.2196,
+          "mrr": 0.866,
+          "ndcg": 0.9219,
+          "fact_hit": 0.9608,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 5.0
+        },
+        {
+          "k": 5,
+          "threshold": 0.05,
+          "n_queries": 59,
+          "doc_recall": 0.9608,
+          "chunk_precision": 0.2196,
+          "mrr": 0.866,
+          "ndcg": 0.9219,
+          "fact_hit": 0.9608,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 5.0
+        },
+        {
+          "k": 5,
+          "threshold": 0.1,
+          "n_queries": 59,
+          "doc_recall": 0.9608,
+          "chunk_precision": 0.2196,
+          "mrr": 0.866,
+          "ndcg": 0.9219,
+          "fact_hit": 0.9608,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 5.0
+        },
+        {
+          "k": 5,
+          "threshold": 0.15,
+          "n_queries": 59,
+          "doc_recall": 0.9608,
+          "chunk_precision": 0.2196,
+          "mrr": 0.866,
+          "ndcg": 0.9219,
+          "fact_hit": 0.9608,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 5.0
+        },
+        {
+          "k": 5,
+          "threshold": 0.2,
+          "n_queries": 59,
+          "doc_recall": 0.9608,
+          "chunk_precision": 0.2327,
+          "mrr": 0.866,
+          "ndcg": 0.9143,
+          "fact_hit": 0.9608,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 4.7627
+        },
+        {
+          "k": 5,
+          "threshold": 0.25,
+          "n_queries": 59,
+          "doc_recall": 0.9608,
+          "chunk_precision": 0.3458,
+          "mrr": 0.866,
+          "ndcg": 0.9058,
+          "fact_hit": 0.9608,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 3.8305
+        },
+        {
+          "k": 5,
+          "threshold": 0.3,
+          "n_queries": 59,
+          "doc_recall": 0.902,
+          "chunk_precision": 0.4405,
+          "mrr": 0.8301,
+          "ndcg": 0.8641,
+          "fact_hit": 0.902,
+          "refusal_accuracy": 0.125,
+          "avg_kept": 2.9661
+        },
+        {
+          "k": 5,
+          "threshold": 0.35,
+          "n_queries": 59,
+          "doc_recall": 0.8235,
+          "chunk_precision": 0.5428,
+          "mrr": 0.781,
+          "ndcg": 0.782,
+          "fact_hit": 0.8235,
+          "refusal_accuracy": 0.375,
+          "avg_kept": 2.0169
+        },
+        {
+          "k": 5,
+          "threshold": 0.4,
+          "n_queries": 59,
+          "doc_recall": 0.6961,
+          "chunk_precision": 0.5719,
+          "mrr": 0.6863,
+          "ndcg": 0.6838,
+          "fact_hit": 0.6863,
+          "refusal_accuracy": 0.5,
+          "avg_kept": 1.1356
+        },
+        {
+          "k": 5,
+          "threshold": 0.45,
+          "n_queries": 59,
+          "doc_recall": 0.4804,
+          "chunk_precision": 0.4444,
+          "mrr": 0.4902,
+          "ndcg": 0.4826,
+          "fact_hit": 0.4706,
+          "refusal_accuracy": 0.75,
+          "avg_kept": 0.6441
+        },
+        {
+          "k": 5,
+          "threshold": 0.5,
+          "n_queries": 59,
+          "doc_recall": 0.2451,
+          "chunk_precision": 0.2549,
+          "mrr": 0.2549,
+          "ndcg": 0.2473,
+          "fact_hit": 0.2549,
+          "refusal_accuracy": 1.0,
+          "avg_kept": 0.2542
+        },
+        {
+          "k": 5,
+          "threshold": 0.55,
+          "n_queries": 59,
+          "doc_recall": 0.0882,
+          "chunk_precision": 0.098,
+          "mrr": 0.098,
+          "ndcg": 0.0905,
+          "fact_hit": 0.098,
+          "refusal_accuracy": 1.0,
+          "avg_kept": 0.1017
+        },
+        {
+          "k": 5,
+          "threshold": 0.6,
+          "n_queries": 59,
+          "doc_recall": 0.049,
+          "chunk_precision": 0.0588,
+          "mrr": 0.0588,
+          "ndcg": 0.0512,
+          "fact_hit": 0.0588,
+          "refusal_accuracy": 1.0,
+          "avg_kept": 0.0508
+        },
+        {
+          "k": 5,
+          "threshold": 0.65,
+          "n_queries": 59,
+          "doc_recall": 0.0196,
+          "chunk_precision": 0.0196,
+          "mrr": 0.0196,
+          "ndcg": 0.0196,
+          "fact_hit": 0.0196,
+          "refusal_accuracy": 1.0,
+          "avg_kept": 0.0169
+        },
+        {
+          "k": 5,
+          "threshold": 0.7,
+          "n_queries": 59,
+          "doc_recall": 0.0,
+          "chunk_precision": 0.0,
+          "mrr": 0.0,
+          "ndcg": 0.0,
+          "fact_hit": 0.0,
+          "refusal_accuracy": 1.0,
+          "avg_kept": 0.0
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "qid": "q001",
+      "question": "一线城市出差的住宿报销标准是多少？",
+      "category": "single_fact",
+      "top1_doc": "12_会议与商务费用管理.txt",
+      "top1_score": 0.4832,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q002",
+      "question": "出差结束后多久内必须提交报销申请？",
+      "category": "single_fact",
+      "top1_doc": "12_会议与商务费用管理.txt",
+      "top1_score": 0.3991,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q003",
+      "question": "出差期间因公产生的餐费按什么标准报销？",
+      "category": "single_fact",
+      "top1_doc": "12_会议与商务费用管理.txt",
+      "top1_score": 0.4341,
+      "hit": false,
+      "fact_hit": false
+    },
+    {
+      "qid": "q004",
+      "question": "年假最多可以结转多少天到次年？",
+      "category": "single_fact",
+      "top1_doc": "01_考勤与休假制度.txt",
+      "top1_score": 0.3979,
+      "hit": false,
+      "fact_hit": false
+    },
+    {
+      "qid": "q005",
+      "question": "办公账号密码的最短长度要求是多少？",
+      "category": "single_fact",
+      "top1_doc": "demo_handbook.txt",
+      "top1_score": 0.4118,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q006",
+      "question": "密码多长时间需要强制更换一次？",
+      "category": "single_fact",
+      "top1_doc": "demo_handbook.txt",
+      "top1_score": 0.36,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q007",
+      "question": "非工作时段值班工程师需要在多久内响应告警？",
+      "category": "single_fact",
+      "top1_doc": "demo_handbook.txt",
+      "top1_score": 0.6713,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q008",
+      "question": "一级故障的恢复时限与复盘要求是什么？",
+      "category": "cross_doc",
+      "top1_doc": "demo_handbook.txt",
+      "top1_score": 0.6288,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q009",
+      "question": "核心工作时段是几点到几点？",
+      "category": "single_fact",
+      "top1_doc": "demo_handbook.txt",
+      "top1_score": 0.3863,
+      "hit": false,
+      "fact_hit": false
+    },
+    {
+      "qid": "q010",
+      "question": "事假全年累计上限是多少天？",
+      "category": "single_fact",
+      "top1_doc": "01_考勤与休假制度.txt",
+      "top1_score": 0.4288,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q011",
+      "question": "陪产假有多少天？",
+      "category": "single_fact",
+      "top1_doc": "01_考勤与休假制度.txt",
+      "top1_score": 0.3478,
+      "hit": false,
+      "fact_hit": false
+    },
+    {
+      "qid": "q012",
+      "question": "加班折算的调休需要在多久内使用完？",
+      "category": "single_fact",
+      "top1_doc": "01_考勤与休假制度.txt",
+      "top1_score": 0.4973,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q013",
+      "question": "哪个密级的数据禁止存储在个人设备上？",
+      "category": "single_fact",
+      "top1_doc": "10_知识库文档管理规范.txt",
+      "top1_score": 0.4396,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q014",
+      "question": "员工离职后特权账号需要在多久内停用？",
+      "category": "single_fact",
+      "top1_doc": "01_考勤与休假制度.txt",
+      "top1_score": 0.3989,
+      "hit": false,
+      "fact_hit": false
+    },
+    {
+      "qid": "q015",
+      "question": "发现安全事件后需要在多久内上报？",
+      "category": "single_fact",
+      "top1_doc": "demo_handbook.txt",
+      "top1_score": 0.506,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q016",
+      "question": "生产环境的变更窗口是什么时间？",
+      "category": "single_fact",
+      "top1_doc": "03_IT服务支持与SLA.txt",
+      "top1_score": 0.4493,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q017",
+      "question": "笔记本电脑的折旧周期是几年？",
+      "category": "single_fact",
+      "top1_doc": "03_IT服务支持与SLA.txt",
+      "top1_score": 0.4646,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q018",
+      "question": "P2 二级故障要求多久内恢复？",
+      "category": "single_fact",
+      "top1_doc": "demo_handbook.txt",
+      "top1_score": 0.5711,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q019",
+      "question": "采购金额超过多少需要取得三家供应商报价？",
+      "category": "single_fact",
+      "top1_doc": "04_采购与供应商管理流程.txt",
+      "top1_score": 0.4671,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q020",
+      "question": "采购预付款的比例上限是多少？",
+      "category": "single_fact",
+      "top1_doc": "04_采购与供应商管理流程.txt",
+      "top1_score": 0.4543,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q021",
+      "question": "供应商综合得分低于多少会被列入观察名单？",
+      "category": "single_fact",
+      "top1_doc": "04_采购与供应商管理流程.txt",
+      "top1_score": 0.4108,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q022",
+      "question": "合同期限 3 年以上的员工试用期是多久？",
+      "category": "single_fact",
+      "top1_doc": "05_入职与试用期管理.txt",
+      "top1_score": 0.5395,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q023",
+      "question": "六个月试用期的考核在第几个月完成？",
+      "category": "single_fact",
+      "top1_doc": "05_入职与试用期管理.txt",
+      "top1_score": 0.4556,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q024",
+      "question": "新员工需要在入职多久内完成必修培训？",
+      "category": "single_fact",
+      "top1_doc": "05_入职与试用期管理.txt",
+      "top1_score": 0.5388,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q025",
+      "question": "绩效等级 A 的分布比例不超过多少？",
+      "category": "single_fact",
+      "top1_doc": "06_绩效考核制度.txt",
+      "top1_score": 0.4163,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q026",
+      "question": "连续几次季度考核为 C 会进入绩效改进计划？",
+      "category": "single_fact",
+      "top1_doc": "06_绩效考核制度.txt",
+      "top1_score": 0.551,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q027",
+      "question": "年度调薪窗口是哪个月？",
+      "category": "single_fact",
+      "top1_doc": "06_绩效考核制度.txt",
+      "top1_score": 0.5018,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q028",
+      "question": "晋升评审每年举行几次？",
+      "category": "single_fact",
+      "top1_doc": "06_绩效考核制度.txt",
+      "top1_score": 0.3918,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q029",
+      "question": "员工每年需要完成多少培训学时？",
+      "category": "single_fact",
+      "top1_doc": "07_培训与职级晋升体系.txt",
+      "top1_score": 0.4771,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q030",
+      "question": "内部讲师交付一门认证课程可以获得多少课酬？",
+      "category": "single_fact",
+      "top1_doc": "07_培训与职级晋升体系.txt",
+      "top1_score": 0.5473,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q031",
+      "question": "重大投诉需要在多久内响应？",
+      "category": "single_fact",
+      "top1_doc": "08_客户工单与投诉处理规范.txt",
+      "top1_score": 0.5397,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q032",
+      "question": "一般投诉需要在几个工作日内闭环？",
+      "category": "single_fact",
+      "top1_doc": "08_客户工单与投诉处理规范.txt",
+      "top1_score": 0.6058,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q033",
+      "question": "客户满意度评分低于多少需要启动二次处理？",
+      "category": "single_fact",
+      "top1_doc": "08_客户工单与投诉处理规范.txt",
+      "top1_score": 0.595,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q034",
+      "question": "灾备的 RTO 目标是多少？",
+      "category": "single_fact",
+      "top1_doc": "09_数据备份与灾备预案.txt",
+      "top1_score": 0.4791,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q035",
+      "question": "灾备切换演练多久组织一次？",
+      "category": "single_fact",
+      "top1_doc": "09_数据备份与灾备预案.txt",
+      "top1_score": 0.5335,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q036",
+      "question": "核心数据库的全量备份多久执行一次？",
+      "category": "single_fact",
+      "top1_doc": "09_数据备份与灾备预案.txt",
+      "top1_score": 0.4803,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q037",
+      "question": "制度类文档多久需要复核一次？",
+      "category": "single_fact",
+      "top1_doc": "10_知识库文档管理规范.txt",
+      "top1_score": 0.4293,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q038",
+      "question": "超过有效期未复核的文档检索权重会变成多少？",
+      "category": "single_fact",
+      "top1_doc": "10_知识库文档管理规范.txt",
+      "top1_score": 0.4429,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q039",
+      "question": "星海云盘单个文件的上传上限是多少？",
+      "category": "single_fact",
+      "top1_doc": "11_产品常见问题FAQ.txt",
+      "top1_score": 0.5016,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q040",
+      "question": "免费版会议的单场时长限制是多少？",
+      "category": "single_fact",
+      "top1_doc": "11_产品常见问题FAQ.txt",
+      "top1_score": 0.4074,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q041",
+      "question": "星海工单开放 API 的默认限流是多少？",
+      "category": "single_fact",
+      "top1_doc": "11_产品常见问题FAQ.txt",
+      "top1_score": 0.5072,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q042",
+      "question": "团队空间的默认容量是多少？",
+      "category": "single_fact",
+      "top1_doc": "11_产品常见问题FAQ.txt",
+      "top1_score": 0.2932,
+      "hit": false,
+      "fact_hit": false
+    },
+    {
+      "qid": "q043",
+      "question": "电子发票在申请后多久内开具？",
+      "category": "single_fact",
+      "top1_doc": "11_产品常见问题FAQ.txt",
+      "top1_score": 0.3254,
+      "hit": false,
+      "fact_hit": false
+    },
+    {
+      "qid": "q044",
+      "question": "商务宴请的人均费用上限是多少？",
+      "category": "single_fact",
+      "top1_doc": "12_会议与商务费用管理.txt",
+      "top1_score": 0.4936,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q045",
+      "question": "商务礼品每人全年累计上限是多少？",
+      "category": "single_fact",
+      "top1_doc": "12_会议与商务费用管理.txt",
+      "top1_score": 0.3728,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q046",
+      "question": "外部会议场地的单场费用上限是多少？",
+      "category": "single_fact",
+      "top1_doc": "12_会议与商务费用管理.txt",
+      "top1_score": 0.4859,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q047",
+      "question": "会议室预订后多久未签到会被自动释放？",
+      "category": "single_fact",
+      "top1_doc": "11_产品常见问题FAQ.txt",
+      "top1_score": 0.3154,
+      "hit": false,
+      "fact_hit": false
+    },
+    {
+      "qid": "q048",
+      "question": "报销票据的抬头要求是什么？",
+      "category": "single_fact",
+      "top1_doc": "12_会议与商务费用管理.txt",
+      "top1_score": 0.4313,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q049",
+      "question": "出差住宿标准和商务宴请标准分别是多少？",
+      "category": "cross_doc",
+      "top1_doc": "12_会议与商务费用管理.txt",
+      "top1_score": 0.4762,
+      "hit": true,
+      "fact_hit": false
+    },
+    {
+      "qid": "q050",
+      "question": "公司对访问生产环境的认证要求是什么？",
+      "category": "cross_doc",
+      "top1_doc": "demo_handbook.txt",
+      "top1_score": 0.3616,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "q051",
+      "question": "系统的溯源信息包含哪些内容？",
+      "category": "single_fact",
+      "top1_doc": "复现文档.txt",
+      "top1_score": 0.4501,
+      "hit": true,
+      "fact_hit": true
+    },
+    {
+      "qid": "n001",
+      "question": "星海科技现任 CEO 的姓名和邮箱是什么？",
+      "category": "no_answer",
+      "top1_doc": "demo_handbook.txt",
+      "top1_score": 0.4534,
+      "hit": false,
+      "fact_hit": null
+    },
+    {
+      "qid": "n002",
+      "question": "星海科技 2026 年的营业收入是多少？",
+      "category": "no_answer",
+      "top1_doc": "11_产品常见问题FAQ.txt",
+      "top1_score": 0.4115,
+      "hit": false,
+      "fact_hit": null
+    },
+    {
+      "qid": "n003",
+      "question": "星海科技的股票代码是多少？",
+      "category": "no_answer",
+      "top1_doc": "02_信息安全与数据合规规范.txt",
+      "top1_score": 0.4645,
+      "hit": false,
+      "fact_hit": null
+    },
+    {
+      "qid": "n004",
+      "question": "星海科技在哪些海外国家设有分支机构？",
+      "category": "no_answer",
+      "top1_doc": "02_信息安全与数据合规规范.txt",
+      "top1_score": 0.4373,
+      "hit": false,
+      "fact_hit": null
+    },
+    {
+      "qid": "n005",
+      "question": "员工食堂的营业时间是几点到几点？",
+      "category": "no_answer",
+      "top1_doc": "01_考勤与休假制度.txt",
+      "top1_score": 0.3254,
+      "hit": true,
+      "fact_hit": null
+    },
+    {
+      "qid": "n006",
+      "question": "公司提供哪些路线的班车服务？",
+      "category": "no_answer",
+      "top1_doc": "12_会议与商务费用管理.txt",
+      "top1_score": 0.3056,
+      "hit": true,
+      "fact_hit": null
+    },
+    {
+      "qid": "n007",
+      "question": "员工可以带宠物到办公室上班吗？",
+      "category": "no_answer",
+      "top1_doc": "01_考勤与休假制度.txt",
+      "top1_score": 0.3553,
+      "hit": false,
+      "fact_hit": null
+    },
+    {
+      "qid": "n008",
+      "question": "公司的住房公积金缴纳比例是多少？",
+      "category": "no_answer",
+      "top1_doc": "demo_handbook.txt",
+      "top1_score": 0.2829,
+      "hit": true,
+      "fact_hit": null
+    }
+  ]
+}
