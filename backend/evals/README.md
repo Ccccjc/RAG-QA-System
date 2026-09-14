@@ -19,9 +19,11 @@ python -m evals.run_eval
 # 3) 语料没变时复用已有索引，更快
 python -m evals.run_eval --no-rebuild
 
-# 4) 加上 LLM 重排对照（逐题真实调用模型，209 题约 +6.5 分钟）
+# 4) 加上 LLM 重排对照（逐题真实调用模型，209 题实测 +6m22s）
 #    注意：重排该用「直答模型」。思考型模型会为排序额外输出上千 token 推理，
-#    实测 qwen3.7-flash 18.3s/题 vs qwen-plus 2.8s/题（慢一个数量级以上）。
+#    实测 20 候选样本 qwen3.7-flash 18.3s/题 vs qwen-plus 2.8s/题（慢一个数量级以上）。
+#    ⚠️「单次延迟 × 题数」≠ 整轮耗时：重排在阈值过滤之后，实际只喂 ~5 个候选，
+#    实测 6m22s / 209 题 ≈ 1.8s/题（见 README「已知边界」）。
 python -m evals.run_eval --rerank
 
 # 5) 换成自己的语料
