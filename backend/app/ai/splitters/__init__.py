@@ -1,6 +1,9 @@
 """
-文本切分器模块
+切分器模块
 """
-from app.ai.splitters.recursive_splitter import RecursiveTextSplitter
+from app.ai.splitters.recursive_splitter import (
+    RecursiveTextSplitter,
+    make_chunk_id,
+)
 
-__all__ = ["RecursiveTextSplitter"]
+__all__ = ["RecursiveTextSplitter", "make_chunk_id"]
