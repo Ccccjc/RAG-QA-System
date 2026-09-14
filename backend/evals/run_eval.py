@@ -234,6 +234,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         else harness.open_index(persist_dir, args.collection)
     )
     env = harness.describe_environment(corpus_dir, dataset_path, store)
+    # 记录语料篇数：报告是派生文件，日后判断它是否过期，最直观的口径就是
+    # 「报告里的篇数 vs 现在 corpus/ 下的篇数」。向量数只说明索引规模，
+    # 篇数才是人一眼能对上的那个数。
+    env["corpus_doc_count"] = len(documents)
     print(
         f"      索引向量数 {env['vector_count']}，"
         f"embedding={env['embedding_provider']}/{env['embedding_model']}"

@@ -285,6 +285,16 @@ python -m evals.run_eval --corpus-dir DIR  # 换成自己的语料
 题集 **209 题**（可答 193 / 越界 16），题集与语料的一致性由
 `--validate-only` 把关（事实片段必须逐字存在于声明的文档中，否则报 error）。
 
+> **⚠️ 关于仓库里当前检入的那份报告**：它产生于**扩容前**的语料（14 篇 → 16 个 chunk、
+> 59 题），与上面的规模已经不一致，**其中的指标不能引用**（当时的"语料偏小"告警也
+> 印证了这点：top_k=10 就占了索引的 62%，召回类指标必然虚高）。语料扩容后需要用
+> 真实的 Embedding / LLM 重跑，而作者账号当时处于欠费状态，因此尚未覆盖。
+>
+> 重跑命令：`python -m evals.run_eval` 与 `python -m evals.run_eval --rerank`，
+> 产物直接覆盖 `backend/evals/reports/`。
+> 自查是否过期：比对报告 `environment` 段的 `corpus_doc_count` / `vector_count`
+> 与 `evals/corpus/`、`evals/datasets/` 的当前规模。
+
 评估语料 `backend/evals/corpus/` 为**合成的演示数据**（虚构公司「星海科技」的制度文档），
 仅用于跑通评估与演示链路，不代表任何真实企业文档；报告里的指标只能说明
 **这套检索链路在这个合成语料上的相对表现**，不能当作真实企业知识库的绝对水平。
