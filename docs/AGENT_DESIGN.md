@@ -323,15 +323,31 @@ registry.add(Tool(name="...", description="...", func=my_func))
 调用链（异步优先）：
 
 ```python
-async def acall(self, name: str, **kwargs) -> ToolResult:
+async def acall(self, name: str, *args, **kwargs) -> ToolResult:
+    """异步调用工具（优先 async_func，否则线程池运行同步函数）"""
+    if name not in self._tools:
+        return ToolResult(tool_name=name, success=False, output="", error=f"未知工具: {name}")
     tool = self._tools[name]
-    if tool.async_func:
-        output = await tool.async_func(**kwargs)   # 原生异步
-    else:
-        # 在线程池中运行同步函数，不阻塞事件循环
-        output = await loop.run_in_executor(None, lambda: tool.func(**kwargs))
-    return ToolResult(tool_name=name, success=True, output=str(output))
+    try:
+        if tool.async_func is not None:
+            output = await tool.async_func(*args, **kwargs)          # 原生异步
+        elif tool.func is not None:
+            # 同步函数派发到线程池，不阻塞事件循环
+            # （asyncio.to_thread 是 3.9+ 官方推荐，替代手写 run_in_executor）
+            output = await asyncio.to_thread(partial(tool.func, *args, **kwargs))
+        else:
+            return ToolResult(tool_name=name, success=False, output="",
+                              error=f"工具 {name} 未实现")
+        return ToolResult(tool_name=name, success=True, output=str(output))
+    except Exception as exc:  # noqa: BLE001 - 工具错误降级为错误文本
+        logger.warning("工具 %s 异步调用失败: %s", name, exc)
+        return ToolResult(tool_name=name, success=False, output="", error=str(exc))
 ```
+
+> 注意这里是 **`asyncio.to_thread(partial(...))`**，不是手写的
+> `loop.run_in_executor(None, lambda: ...)`；且**异常不会向外抛**——
+> 工具失败被降级成 `success=False` 的结果文本回灌给模型，
+> 让 Agent 有机会换个方式重试，而不是整个请求 500。
 
 注入 Prompt 的工具描述格式（`get_tools_prompt()` 输出）：
 
@@ -489,25 +505,39 @@ memory.append_step(f"{raw_output}\n观察: {tool_result}")
 - `AgentState` 持有**单次请求内**的循环状态（步骤、消息序列、计量）；
 - `MemoryManager` 持有**跨轮次**的情节记忆与工作记忆（推理轨迹文本）。
 
-**流式推理**（`stream()`）使用 `asyncio.Queue` 桥接同步生成器：
+**流式推理**（`stream()`）：直接用 LLM 的**原生异步流式**，无线程池、无队列、无哨兵值。
 
 ```python
-# LLM.stream() 是同步生成器，在线程池中运行
-queue: asyncio.Queue[str | None] = asyncio.Queue()
+async def _stream_with_text_protocol(self, state, history):
+    for step_num in range(1, self.max_steps + 1):
+        prompt = self._build_prompt(state.question, history, self.memory.get_scratchpad())
 
-def _produce():
-    for chunk in llm.stream(prompt):
-        loop.call_soon_threadsafe(queue.put_nowait, chunk)
-    loop.call_soon_threadsafe(queue.put_nowait, None)  # 哨兵值
+        # 原生异步流式，逐段拼接
+        raw_parts: list[str] = []
+        async for chunk in self.llm.astream(prompt):
+            raw_parts.append(chunk)
+        raw_output = "".join(raw_parts)
 
-loop.run_in_executor(None, _produce)  # 在线程池中生产
-
-# 在事件循环中消费
-while True:
-    chunk = await queue.get()
-    if chunk is None: break
-    raw_parts.append(chunk)
+        # 必须先拿到**完整一步**，才能判断这一步是工具调用还是最终回答
+        final_match = _FINAL_ANSWER_RE.search(raw_output)
+        if final_match:
+            yield {"type": "thought", "data": raw_output}
+            yield {"type": "answer", "data": final_match.group(1).strip()}
+            yield {"type": "done", "data": {"total_steps": step_num}}
+            return
+        ...
 ```
+
+> **旧版是同步生成器 + `asyncio.Queue` 桥接**（生产者线程 + 哨兵值 + 事件循环搬运），
+> 现已改为 `AsyncOpenAI` 的原生异步流，去掉了这一整层搬运。
+> 该写法只在遗留注释里作为对照出现，不再是实现（复核：
+> `grep -rn "asyncio.Queue" backend/app/ai/agents/` 应只在注释中命中）。
+
+**为什么事件粒度是「一步」而不是「一个 token」**：文本协议下，
+必须先拿到完整一步才能判断它是 `行动` 还是 `最终回答`；因此
+`thought` / `action` / `observation` 按步推送，而不是逐字推送。
+（`/chat/stream` 是逐 token 增量 —— 那条链不需要做这种判断。）
+这与根 `README.md` 中 SSE 章节的说明一致。
 
 流式事件类型：
 

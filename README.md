@@ -68,6 +68,7 @@
 │   │       ├── tools/           # 工具注册表 + 内置工具
 │   │       └── context.py       # 上下文预算工具
 │   ├── evals/                   # 检索效果评估框架（语料 / 题集 / 指标 / 报告）
+│   ├── scripts/                 # 运维脚本（Chroma 旧库迁移：--status / --rebuild）
 │   ├── tests/                   # pytest（237 个用例 / 12 个文件）
 │   ├── requirements.txt
 │   └── .env.example
