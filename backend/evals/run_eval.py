@@ -19,6 +19,10 @@
     # 5) 换成自己的语料
     python -m evals.run_eval --corpus-dir /path/to/your/docs
 
+    # 6) 只做凭据预检（各一次最小调用），确认 Key/额度可用再跑完整评估
+    python -m evals.run_eval --preflight
+    python -m evals.run_eval --preflight --rerank   # 顺带探一次 LLM
+
 产物（默认写入 evals/reports/）：
     eval_report.json / eval_report.md / eval_report.html
 """
@@ -36,8 +40,11 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[1]
 if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
+from app.ai.llm_factory import get_embedding, get_llm  # noqa: E402
+from app.core.config import settings  # noqa: E402
 from evals import dataset as dataset_mod  # noqa: E402
-from evals import harness, report  # noqa: E402
+from evals import harness  # noqa: E402
+from evals import report  # noqa: E402
 from evals.metrics import (  # noqa: E402
     QueryOutcome,
     apply_threshold,
@@ -50,6 +57,80 @@ from evals.metrics import (  # noqa: E402
 
 DEFAULT_KS = (1, 3, 5, 10)
 DEFAULT_SWEEP = tuple(round(0.05 * i, 2) for i in range(15))  # 0.00 … 0.70
+
+
+# --------------------------------------------------------------------------- #
+# 凭据预检
+# --------------------------------------------------------------------------- #
+def _brief(exc: BaseException, limit: int = 300) -> str:
+    """把第三方 SDK 的异常压成一行可读的原因"""
+    text = " ".join(str(exc).split())
+    if len(text) > limit:
+        text = text[:limit] + "…"
+    return f"{type(exc).__name__}: {text}" if text else type(exc).__name__
+
+
+def _describe_embedding() -> tuple[object, str]:
+    provider = settings.resolved_embedding_provider
+    model = settings.get_provider_embedding_model(provider) or "(未指定)"
+    return provider, model
+
+
+def preflight(include_llm: bool = False) -> int:
+    """
+    凭据预检：在建索引之前，用一次**最小**的外部调用确认 Key 与额度可用。
+
+    为什么值得单独一步
+    ------------------
+    真实的失败发生在第三方 SDK 内部（欠费 / 鉴权 / 网络），报错会被埋在
+    Chroma 的写入栈里——45 篇语料已经切完、索引建到一半才抛出来，排查时
+    很难一眼看出是「凭据问题」还是「代码问题」。这里只花一次最小调用
+    （一条极短文本 / 一次两三个字的生成），把结论直接打出来。
+
+    Mock 模式（未配置有效 Key）不发起联网调用——那种情况下本来就没有
+    可预检的东西，直接跳过。
+    """
+    print("[0/5] 凭据预检（各一次最小调用）")
+    ok = True
+
+    provider, model = _describe_embedding()
+    embedding = get_embedding()
+    print(f"      Embedding: provider={provider}  model={model}  mock={embedding.is_mock}")
+    if embedding.is_mock:
+        print("      · 未配置有效 Key，Embedding 运行在 Mock 模式，跳过联网探测")
+    else:
+        try:
+            vector = embedding.embed_query("预检")
+            print(f"      ✓ Embedding 调用成功（维度 {len(vector)}）")
+        except Exception as exc:  # noqa: BLE001 - 预检要把失败转成提示，而非中断
+            ok = False
+            print(f"      ✗ Embedding 调用失败 —— {_brief(exc)}")
+
+    llm_provider = settings.LLM_PROVIDER
+    llm_model = settings.get_provider_model(llm_provider) or "(未指定)"
+    llm = get_llm()
+    llm_mock = bool(getattr(llm, "use_mock", False))
+    print(f"      LLM:       provider={llm_provider}  model={llm_model}  mock={llm_mock}")
+    if not include_llm:
+        print("      · 未指定 --rerank，跳过 LLM 探测（加上该参数可一并预检）")
+    elif llm_mock:
+        print("      · 未配置有效 Key，LLM 运行在 Mock 模式，跳过联网探测")
+    else:
+        try:
+            llm.invoke("只回复两个字：可用")
+            print("      ✓ LLM 调用成功")
+        except Exception as exc:  # noqa: BLE001 - 同上
+            ok = False
+            print(f"      ✗ LLM 调用失败 —— {_brief(exc)}")
+
+    if not ok:
+        print()
+        print("      预检未通过。这通常是账号/网络问题，与代码无关：")
+        print("        · 400 Arrearage / overdue-payment → 账户欠费，需充值")
+        print("        · 401 invalid_api_key            → Key 错误或已失效")
+        print("        · Connection error / timeout     → 网络或 base_url 配置")
+        print("      修好后再跑完整评估，避免索引建到一半才失败。")
+    return 0 if ok else 1
 
 
 # --------------------------------------------------------------------------- #
@@ -82,6 +163,8 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
                         help="复用已有评估索引，不重建")
     parser.add_argument("--validate-only", action="store_true",
                         help="只校验题集与语料，不建索引")
+    parser.add_argument("--preflight", action="store_true",
+                        help="只做凭据预检（各一次最小调用），不建索引；配合 --rerank 一并探 LLM")
     parser.add_argument("--allow-no-answer", action="store_true",
                         help="题集里有越界题时也继续（默认继续，此参数保留作显式声明）")
     return parser.parse_args(argv)
@@ -100,6 +183,11 @@ def _parse_ints(raw: str) -> tuple[int, ...]:
 # --------------------------------------------------------------------------- #
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(argv)
+
+    # 凭据预检放在最前面：它只花一次最小调用，却能把「欠费 / 鉴权 / 网络」
+    # 这类问题从后面几十秒的建索引过程里提前暴露出来。
+    if args.preflight:
+        return preflight(include_llm=args.rerank)
 
     corpus_dir = Path(args.corpus_dir)
     dataset_path = Path(args.dataset)

@@ -258,10 +258,16 @@ Embedding 缓存（fail-open / 熔断自愈）、检索数值链路（归一化 
 ```bash
 cd backend
 python -m evals.run_eval --validate-only   # 只校验题集与语料是否自洽
+python -m evals.run_eval --preflight       # 只做凭据预检，不建索引
 python -m evals.run_eval                   # 建索引 → 多配置检索 → 阈值扫描 → 出报告
 python -m evals.run_eval --rerank          # 追加 LLM 重排对照（逐题调用模型）
 python -m evals.run_eval --corpus-dir DIR  # 换成自己的语料
 ```
+
+先跑 `--preflight` 是个省时的习惯：它只发一次极小的 Embedding 调用
+（`--rerank` 时再探一次 LLM），几秒内就能确认 Key 与账户额度可用。否则
+欠费 / 鉴权 / 网络这类问题会在语料切完、索引建到一半时才从 SDK 内部抛出来，
+报错埋在 Chroma 的写入栈里，很难一眼区分是「凭据问题」还是「代码问题」。
 
 - **复用线上实现**：切分器 / 检索器 / 重排器都是同一套，评估的是会上线的代码路径；
   评估索引写入独立 collection，不与线上 `vector_db` 混用。
