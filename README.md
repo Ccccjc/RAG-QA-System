@@ -252,8 +252,10 @@ CHUNK_SIZE=500            # 文本切分大小
 CHUNK_OVERLAP=50          # 切分重叠
 RETRIEVE_TOP_K=5          # 检索数量
 MIN_SIMILARITY_THRESHOLD=0.5   # 余弦相似度下限
+MIN_SIMILARITY_THRESHOLD_MOCK=0.1  # Mock 词法向量量纲不同，该模式下自动切到这一项
 RETRIEVAL_STRATEGY=similarity # similarity 或 mmr
 RERANK_STRATEGY=none      # none（默认）或 llm
+                          # 重排只改顺序、不改分数 —— 否则阈值语义会随开关漂移
 
 # 鉴权（生产务必替换 SECRET_KEY）
 AUTH_ENABLED=False
