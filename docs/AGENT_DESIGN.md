@@ -1,6 +1,13 @@
 # 企业知识库智能体系统 — 技术设计文档
 
 > 本文档详细描述系统从 RAG 问答管道升级为 **ReAct 智能体**的核心设计，涵盖技术原理、架构演进、模块代码细节及数据流全链路。
+>
+> **文档时效（2026-09-14 按当前代码复核）**
+> Agent 的工具调用有**两条协议**，本文档以「原生 Function Calling 为主路径、
+> 文本 ReAct 为回退」来描述；文中给出正则解析的段落属于**回退路径**，不是主路径。
+> 依据代码：`ai/agents/react_agent.py`（`use_native_tools` 开关、
+> `_run_with_tools` / `_run_with_text_protocol` 并列存在）。
+> 复核命令：`grep -n "use_native_tools\|tool_calls" backend/app/ai/agents/react_agent.py`
 
 ---
 
@@ -9,7 +16,7 @@
 1. [系统架构总览](#1-系统架构总览)
 2. [核心技术原理](#2-核心技术原理)
    - 2.1 RAG vs Agent：本质区别
-   - 2.2 ReAct 框架原理
+   - 2.2 ReAct 框架原理（含两条工具调用协议）
    - 2.3 三层记忆架构
    - 2.4 意图分类与请求路由
 3. [模块详细设计](#3-模块详细设计)
@@ -129,7 +136,38 @@ ReAct（Reasoning + Acting）由 Google 2022 年论文 *ReAct: Synergizing Reaso
 
 核心思想：**将推理轨迹（Chain-of-Thought）和行动（Action）交织在一起**。
 
-本项目的 Prompt 格式（中文适配版）：
+#### 2.2.1 两条工具调用协议（本节最容易讲错的地方）
+
+ReAct 讲的是「推理与行动交替」这个**循环结构**，它并不规定工具调用参数怎么传给模型。
+参数传递有两种实现，本项目**两条都实现了，按能力自动选择**：
+
+| | 策略一：原生 Function Calling（**主路径**） | 策略二：文本 ReAct 协议（回退） |
+|---|---|---|
+| 工具怎么给模型 | `tools=[...]`，每个工具带 **JSON Schema** | 把工具清单拼进 Prompt 文本 |
+| 模型怎么返回 | 结构化 `tool_calls`（参数已是 JSON） | 自由文本「思考/行动/行动输入」 |
+| 参数怎么拿到 | 直接读 `tool_call.function.arguments` | **正则解析**，对格式漂移敏感 |
+| 状态怎么维护 | `messages` 序列：`system / user / assistant(tool_calls) / tool` | `scratchpad` 字符串追加 |
+| 何时启用 | `llm.supports_tool_calling` 为真（真实模型端点） | 端点不支持 / Mock 模式 |
+| 好处 | 参数不再靠正则猜，鲁棒性提升一个量级 | 任何兼容端点都能跑通 |
+
+判定就一行（`react_agent.py`）：
+
+```python
+# 原生工具调用优先；不支持（Mock 模式 / 兼容端点）时回退文本协议
+self.use_native_tools = bool(getattr(llm, "supports_tool_calling", False))
+```
+
+`OpenAICompatibleLLM.supports_tool_calling` 在 Mock 模式下返回 `False` —— 因为 Mock
+无法真正发起工具调用，与其让它编一个假的 `tool_calls`，不如明确回退到文本协议。
+
+**为什么两条都要有**：只用文本协议，参数靠正则解析，中文模型爱加修饰语和代码块，
+格式一漂移就解析失败；只用原生协议，遇到不支持 tools 的兼容端点就直接不可用。
+两条并存 = 鲁棒性 + 兼容性，代价是需要维护两套循环（因此两者在
+`AgentState` / `AgentStep` 上共用同一套状态与事件结构，见 §3.4）。
+
+#### 2.2.2 文本协议（回退路径）的细节
+
+以下 Prompt 格式与正则解析**仅在回退路径生效**：
 
 ```
 你是一个企业知识库智能助手，拥有以下工具：
@@ -154,11 +192,13 @@ ReAct（Reasoning + Acting）由 Google 2022 年论文 *ReAct: Synergizing Reaso
 每轮循环过程：
 1. 将当前 scratchpad（已有的推理步骤）和问题拼成 Prompt 发给 LLM
 2. LLM 输出一步推理（Thought + Action + Action Input，或 Thought + 最终回答）
-3. 用正则解析 LLM 输出
+3. **用正则解析 LLM 输出**（这是回退路径特有的脆弱点）
 4. 若检测到"最终回答"则退出循环
 5. 否则调用对应工具，将 Observation 追加到 scratchpad，进入下一轮
 
-**防护机制**：`AGENT_MAX_STEPS`（默认 5）限制最大循环次数，超出后强制生成答案，防止无限循环。
+两条协议共用的**防护机制**：`AGENT_MAX_STEPS`（默认 5）限制最大循环次数，
+超出后强制生成答案（`_force_final_answer` / `_force_answer_from_scratchpad`），防止无限循环。
+
 
 ### 2.3 三层记忆架构
 
@@ -239,12 +279,30 @@ SUMMARY_PROMPT = """
 ```python
 @dataclass
 class Tool:
-    name: str           # 工具名称，LLM 在"行动"中输出此名称
-    description: str    # 工具描述，注入 Prompt 供 LLM 阅读决策
-    func: Callable      # 同步实现
-    async_func: Optional[Callable]  # 可选异步实现
-    parameters_desc: str            # 参数说明，注入 Prompt
+    name: str                              # 工具名称，LLM 在"行动"/tool_calls 中输出此名称
+    description: str                       # 工具描述，注入 Prompt 供 LLM 阅读决策
+    func: Optional[Callable] = None        # 同步实现
+    async_func: Optional[Callable] = None  # 可选异步实现
+    parameters_desc: str = ""              # 参数说明（**文本协议**注入 Prompt）
+    # JSON Schema（**原生 function calling** 用）。
+    # 文本协议靠 parameters_desc 让模型「看着写」，
+    # 原生协议靠 schema 让模型「按结构填」，后者稳定得多。
+    parameters_schema: Optional[dict] = None
+
+    def to_openai_schema(self) -> dict:
+        """转成 OpenAI tools 协议里的 function schema"""
+        return {
+            "type": "function",
+            "function": {
+                "name": self.name,
+                "description": description,
+                "parameters": self.parameters_schema or {"type": "object", "properties": {}},
+            },
+        }
 ```
+
+注意 `parameters_desc` 与 `parameters_schema` 的**分工**：前者给文本协议用（人话描述参数），
+后者给原生协议用（JSON Schema）。同一个工具两个都有，才能在两条路径下都表现良好。
 
 注册方式（装饰器或直接添加）：
 
@@ -289,7 +347,7 @@ async def acall(self, name: str, **kwargs) -> ToolResult:
 |--------|------|---------|
 | `search_knowledge_base` | 语义检索向量库 | 调用 `VectorRetriever.retrieve()`，格式化返回带相关度分数的片段 |
 | `get_document_detail` | 查文档元数据 | 调用 `DocumentRepository.get_by_id()`，注意需在新事件循环中运行 |
-| `calculator` | 安全计算数学表达式 | 用受限 `eval()`，`__builtins__` 设为空，只暴露 `math` 模块函数 |
+| `calculator` | 安全计算数学表达式 | **AST 白名单求值器**（`_eval_node`），**不使用 `eval`**；仅放行 `+ - * / // % **` 与一元正负、`abs/round/min/max` 及 `math` 白名单函数/常量；另有表达式长度上限 200、指数上限 100 防 `9**9**9` 类攻击 |
 
 ### 3.2 IntentClassifier — 意图分类器
 
@@ -355,41 +413,83 @@ class MemoryManager:
 
 ### 3.4 ReActAgent — 核心推理引擎
 
-**文件**：`backend/app/ai/agents/react_agent.py`
+**文件**：`backend/app/ai/agents/react_agent.py`（577 行）
 
-**非流式推理主循环**（`async def run()`）：
+推理循环有**两套实现**，由 §2.2.1 的 `use_native_tools` 选择；
+`run()` 与 `stream()` 各自都有原生 / 文本两条分支，共 4 个方法：
+
+| 方法 | 协议 | 说明 |
+|---|---|---|
+| `_run_with_tools()` | 原生 | 非流式主路径 |
+| `_run_with_text_protocol()` | 文本 | 非流式回退 |
+| `_stream_with_tools()` | 原生 | 流式主路径，事件粒度「一步」 |
+| `_stream_with_text_protocol()` | 文本 | 流式回退 |
+
+**主路径（原生 Function Calling）**——参数是结构化 JSON，不需要正则：
 
 ```python
 for step_num in range(1, max_steps + 1):
 
-    # 1. 构造当前 Prompt
-    prompt = REACT_SYSTEM_PROMPT.format(
-        tools=tools.get_tools_prompt(),
-        history=format_history(history),
-        scratchpad=memory.get_scratchpad(),
-        question=question,
-    )
+    # 1. 带上 tools schema 请求模型
+    turn: ChatTurn = await llm.achat(messages, tools=[t.to_openai_schema() for t in ...])
 
-    # 2. LLM 推理（异步，在线程池中运行同步 SDK）
-    raw_output = await llm.ainvoke(prompt)
+    # 2. 没有 tool_calls = 模型认为可以直接作答
+    if not turn.tool_calls:
+        return self._finish(state, turn.content, step_num)
 
-    # 3. 检查是否输出了最终回答
-    final_match = re.search(r"最终回答[:：]\s*(.+)", raw_output, re.DOTALL)
-    if final_match:
-        return AgentResult(answer=final_match.group(1).strip(), ...)
-
-    # 4. 解析工具调用
-    action_name  = re.search(r"行动[:：]\s*(\S+)", raw_output).group(1)
-    action_input = re.search(r"行动输入[:：]\s*(.+?)...", raw_output).group(1)
-
-    # 5. 调用工具（异步）
-    tool_result = await tools.acall(action_name, query=action_input)
-
-    # 6. 将 Observation 追加到工作记忆，进入下一轮
-    memory.append_step(f"{raw_output}\n观察: {tool_result}")
+    # 3. 回写 assistant 消息（含 tool_calls），再逐个执行并追加 tool 结果
+    #    这段消息序列**就是状态本身** —— 模型必须看到自己上一轮的 tool_calls
+    #    以及 role="tool" 的结果，才能续上推理
+    for call in turn.tool_calls:
+        result = await self._execute_tool_call(call)
+        messages.append({"role": "tool", "tool_call_id": call.id, "content": str(result)})
 ```
 
-**流式推理**（`async def stream()`）使用 `asyncio.Queue` 桥接同步生成器：
+**回退路径（文本 ReAct）**——正则解析，格式漂移风险即在此：
+
+```python
+raw_output = await llm.ainvoke(prompt)
+
+# 1. 检查是否输出了最终回答
+final_match = re.search(r"最终回答[:：]\s*(.+)", raw_output, re.DOTALL)
+if final_match:
+    return AgentResult(answer=final_match.group(1).strip(), ...)
+
+# 2. 解析工具调用（这里就是脆弱点：中文模型爱加修饰语和代码块）
+action_name  = re.search(r"行动[:：]\s*(\S+)", raw_output).group(1)
+action_input = re.search(r"行动输入[:：]\s*(.+?)...", raw_output).group(1)
+
+# 3. 调用工具（异步）
+tool_result = await tools.acall(action_name, query=action_input)
+
+# 4. 将 Observation 追加到工作记忆，进入下一轮
+memory.append_step(f"{raw_output}\n观察: {tool_result}")
+```
+
+#### 3.4.1 为什么把 `messages` 提到状态里（`AgentState`）
+
+`ai/agents/state.py`（87 行）把一次推理的状态显式建模，而不是散落在局部变量里：
+
+| 字段 | 作用 |
+|---|---|
+| `steps: list[AgentStep]` | 每步 Thought/Action/Observation 的**类型化**记录。既是 API 返回前端的逐帧详情，也是可序列化、可回放的推理轨迹 |
+| `messages: list[dict]` | 原生协议的消息序列（system / user / assistant(tool_calls) / tool 结果） |
+| `prompt_chars: int` | 累计注入的 prompt 字符数，作为 **token 成本的代理指标** |
+
+两个设计点值得讲：
+
+1. **消息序列就是状态**。原生工具调用本质是「多轮消息」模型，
+   这条序列必须被显式持有、可观测、可裁剪，而不是靠字符串拼接隐式维护。
+2. **裁剪有约束**：`_trim_native_messages()` 不能简单地从头部丢弃 ——
+   那会拆散 `assistant(tool_calls)` 与紧随其后的 `role="tool"` 结果，
+   模型会收到一条悬空的工具返回，端点可能直接报错。所以裁剪必须成对进行。
+
+**与 `MemoryManager` 的分工**（两者职责不重叠）：
+
+- `AgentState` 持有**单次请求内**的循环状态（步骤、消息序列、计量）；
+- `MemoryManager` 持有**跨轮次**的情节记忆与工作记忆（推理轨迹文本）。
+
+**流式推理**（`stream()`）使用 `asyncio.Queue` 桥接同步生成器：
 
 ```python
 # LLM.stream() 是同步生成器，在线程池中运行
