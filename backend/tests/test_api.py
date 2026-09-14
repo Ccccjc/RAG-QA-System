@@ -30,6 +30,71 @@ def client():
         yield c
 
 
+@pytest.fixture
+def seeded_client(tmp_path, monkeypatch):
+    """
+    带**独立向量库**的测试客户端（用于会真的做检索的用例）
+
+    为什么不能直接用 `client`
+    ------------------------
+    `/chat/stream` 会真做一次向量检索。若沿用默认配置，这个测试就隐式依赖两样
+    本地状态：开发机上的 `backend/vector_db`（未入库）与 `.env` 里的 provider。
+    后果是「只在作者机器上能过」：
+
+      - 换到 CI（没有 `vector_db`）→ 集合是空的 → 检索不到 → sources 断言失败；
+      - 没有 `.env` 时 `LLM_PROVIDER` 回落到默认值，Mock 向量维度随之变化
+        （qwen 1536 / 默认 1024），与已有集合的维度不匹配，报
+        `InvalidArgumentError: Collection expecting embedding with dimension of 1536, got 1024`。
+
+    所以这里：换临时持久化目录 + 唯一集合名 + 预置一条与问题相关的片段，
+    并把阈值降到 0 保证该片段一定进入上下文。
+    本用例验证的是 **SSE 帧契约**（是否产出 delta / sources 事件），不是阈值行为
+    —— 阈值行为由 test_mock_embedding.py 单独覆盖。
+    """
+    from langchain_core.documents import Document
+
+    from app.ai.vectorstore import chroma_store
+    from app.core.config import settings
+
+    monkeypatch.setattr(
+        settings, "CHROMA_PERSIST_DIR", str(tmp_path / "chroma"), raising=False
+    )
+    monkeypatch.setattr(
+        settings,
+        "CHROMA_COLLECTION_NAME",
+        f"test_sse_{uuid.uuid4().hex[:8]}",
+        raising=False,
+    )
+    # 阈值置 0：确保预置片段不被过滤，让断言只关注「帧是否产出」
+    monkeypatch.setattr(settings, "MIN_SIMILARITY_THRESHOLD", 0.0, raising=False)
+    monkeypatch.setattr(settings, "MIN_SIMILARITY_THRESHOLD_MOCK", 0.0, raising=False)
+
+    chroma_store.reset_vector_store()
+    try:
+        store = chroma_store.get_vector_store()
+        store.add_documents(
+            [
+                Document(
+                    page_content=(
+                        "RAG（检索增强生成）：先从知识库检索相关片段，"
+                        "再让模型仅基于这些片段作答，因此答案可溯源。"
+                    ),
+                    metadata={
+                        "chunk_id": "test-sse-1",
+                        "document_id": 1,
+                        "document_name": "test.txt",
+                        "page": 1,
+                    },
+                )
+            ]
+        )
+        with TestClient(app) as c:
+            yield c
+    finally:
+        # 复位单例，避免影响后续用例
+        chroma_store.reset_vector_store()
+
+
 class TestHealthAPI:
     """健康检查 API 测试"""
 
@@ -135,8 +200,8 @@ class TestSseStreams:
         events = [json.loads(ln[len("data: "):]) for ln in lines[:-1]]
         return events
 
-    def test_chat_stream_emits_delta_and_sources(self, client):
-        resp = client.post("/api/v1/chat/stream", json={"question": "什么是 RAG"})
+    def test_chat_stream_emits_delta_and_sources(self, seeded_client):
+        resp = seeded_client.post("/api/v1/chat/stream", json={"question": "什么是 RAG"})
 
         assert resp.status_code == 200
         events = self._parse_sse(resp.text)
