@@ -250,6 +250,31 @@ Embedding 缓存（fail-open / 熔断自愈）、检索数值链路（归一化 
 以及 P0/P1/P2 修复回归（SSE 帧 / MMR / 文档范围 / 记忆压缩 / 计算器安全 /
 启动安全自检 / 上下文预算 / 用户隔离 / 向量层过滤 / 补列迁移）。
 
+## 效果评估（evals）
+
+`backend/evals/` 是一套可复现的检索效果评估框架，把「检索效果好不好」从主观判断
+变成可复现的曲线与数字：
+
+```bash
+cd backend
+python -m evals.run_eval --validate-only   # 只校验题集与语料是否自洽
+python -m evals.run_eval                   # 建索引 → 多配置检索 → 阈值扫描 → 出报告
+python -m evals.run_eval --rerank          # 追加 LLM 重排对照（逐题调用模型）
+python -m evals.run_eval --corpus-dir DIR  # 换成自己的语料
+```
+
+- **复用线上实现**：切分器 / 检索器 / 重排器都是同一套，评估的是会上线的代码路径；
+  评估索引写入独立 collection，不与线上 `vector_db` 混用。
+- **指标**：文档级 Recall@K、chunk 级 Precision@K、MRR、nDCG，以及两个业务口径指标——
+  **事实命中率**（回答所需事实是否进入上下文）与**越界问题拒答准确率**（防幻觉）。
+- **阈值作为自变量**：一次检索即可扫描全部阈值，产出「阈值 → 召回 / 拒答」曲线，
+  用数据回答「`MIN_SIMILARITY_THRESHOLD` 该定在多少」。
+- **对照实验**：similarity vs MMR、开/关内容去重、开/关 LLM 重排。
+
+产物在 `backend/evals/reports/`（JSON / Markdown / 内联 SVG 图表的 HTML）。
+评估语料 `backend/evals/corpus/` 为**合成的演示数据**（虚构公司「星海科技」的制度文档），
+仅用于跑通评估与演示链路，不代表任何真实企业文档。
+
 ## 已知边界
 
 - 默认 `AUTH_ENABLED=False` 且使用 SQLite，面向本地开发与演示；
