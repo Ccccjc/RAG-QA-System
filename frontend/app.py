@@ -6,7 +6,12 @@ RAG 知识库智能问答系统 - Streamlit 前端
 
 - **RAG 问答**：走 `/chat/stream`，逐 token 流式返回，附引用来源
 - **Agent 问答**：走 `/agent/stream`，实时展示 ReAct 推理过程
-  （意图 → 思考 → 行动 → 观察），并给出成本指标
+  （意图 →〔思考〕→ 行动 → 观察），结束后可展开回看
+
+注：Agent 的**成本指标**（步数 / 工具调用数 / prompt 字符数）在后端
+`AgentState` 与 `/health/metrics` 里聚合，**本前端不展示** ——
+流式 `done` 事件只带 `total_steps`，没有成本字段。
+「思考」事件也只在模型于工具调用轮里附带了说明文本时才出现，不是每轮都有。
 
 两者共用同一套会话（session）与文档库。
 """
@@ -187,7 +192,12 @@ def _render_sources(sources) -> None:
 
 
 def _render_reasoning(steps) -> None:
-    """渲染 Agent 的推理过程（历史消息回看时用）"""
+    """渲染 Agent 的推理过程（历史消息回看时用）
+
+    步数口径：**工具调用步数**（len(steps)，steps 里每条都对应一次工具调用）。
+    必须和「运行中」面板显示的数字一致 —— 那边现在也用同一个口径，
+    否则同一轮对话会出现「运行中 2 步、回看 3 步」的矛盾（见 `_handle_agent_turn`）。
+    """
     if not steps:
         return
     with st.expander(f"🧠 推理过程 ({len(steps)} 步)"):
@@ -249,7 +259,6 @@ def _handle_agent_turn(prompt: str) -> None:
     """Agent 链路：实时展示推理过程，再给出回答"""
     steps: list = []
     answer = ""
-    metrics = {}
 
     with st.chat_message("assistant", avatar="🤖"):
         try:
@@ -285,12 +294,21 @@ def _handle_agent_turn(prompt: str) -> None:
                             steps[-1]["observation"] = data
                     elif etype == "answer":
                         answer = data or ""
-                        steps.append({"thought": "最终回答", "action": None})
+                        # 这里**不**往 steps 里补一条占位步。
+                        # 曾经的写法是 steps.append({"thought": "最终回答", ...})，于是
+                        # 「运行中」面板用后端 total_steps、回看面板用 len(steps)，
+                        # 同一轮对话会一个显示 2 步、一个显示 3 步（实测踩到）。
+                        # 现在两边统一按「工具调用步数」计：steps 里每条 = 一次工具调用。
+                        # 那条占位步本身也没有信息量 —— 它的正文就是硬编码的「最终回答」，
+                        # 而真正的答案就渲染在展开面板的上方。
                     elif etype == "done":
-                        metrics = data or {}
+                        # done 事件当前只带 total_steps，而口径是「推理轮次」，
+                        # 与面板里展示的「工具调用步数」不是一回事，所以这里不再使用它。
+                        # 若以后要展示成本，需要后端在 done 里补 tool_calls / prompt_chars。
+                        pass
 
                 status.update(
-                    label=f"推理完成（{metrics.get('total_steps', 0)} 步）",
+                    label=f"推理完成（{len(steps)} 步）",
                     state="complete",
                     expanded=False,
                 )

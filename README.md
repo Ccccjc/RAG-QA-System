@@ -5,6 +5,19 @@
 - **RAG 管道**（`/chat`）：检索 → 拼接 Prompt → 生成，快而稳，答案带引用来源
 - **ReAct Agent**（`/agent`）：意图路由 → 工具调用 → 观察 → 作答，SSE 流式推送推理过程
 
+## 界面预览
+
+> 截图取自本地真实运行（FastAPI + Streamlit + 阿里云百炼 qwen 真实模型），
+> 库内文档是 `backend/evals/corpus/` 里的**合成企业制度文档**，不是任何真实企业的数据。
+
+**RAG 问答**——逐字流式返回，答案里标出每句依据的制度条款，下方「引用来源」按相似度排序可展开：
+
+![RAG 问答](docs/images/rag-qa.png)
+
+**Agent 问答**——先给结论，下方「推理过程」可展开查看 意图 → 行动 → 观察（本例 2 步工具调用）：
+
+![Agent 问答](docs/images/agent-qa.png)
+
 ## 功能特性
 
 - 📄 **文档管理**：PDF / TXT / DOCX / Markdown 上传、解析、切分、向量化
