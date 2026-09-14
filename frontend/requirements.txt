@@ -1,3 +1,8 @@
-streamlit==1.30.0
-requests==2.31.0
-python-dotenv==1.0.0
+# 前端依赖清单（重构后端 × 旧前端联调锁定版）
+#
+# 注意：streamlit 不要装回 1.3x。streamlit 1.30 会强制把 protobuf 降级到 4.x，
+# 破坏 chromadb 1.5.9（要求 protobuf >= 5），导致后端 ImportError。已锁定 1.62.0。
+# app.py 用到的 Streamlit API 在 1.62.0 全部向后兼容，UI 无任何变化。
+streamlit==1.62.0
+requests==2.34.2
+python-dotenv==1.2.3
