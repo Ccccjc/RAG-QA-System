@@ -178,13 +178,31 @@ def reciprocal_rank_at_k(
 def ndcg_at_k(
     ranked: Sequence[ChunkHit], relevant_docs: Sequence[str], k: int
 ) -> float:
-    """二值相关性 nDCG@K"""
+    """
+    文档级二值相关性 nDCG@K
+
+    相关性单位是**文档**，与 ``recall_at_k`` 的 ``unique_docs`` 保持一致：
+    先把 top-k 折叠成「文档首现顺序」，再把这个序列当作排名来算 DCG。
+
+    为什么必须先折叠
+    ----------------
+    若 DCG 按 chunk 累加、而 IDCG 按「相关文档数」归一，**DCG 会超过 IDCG**：
+    一个相关文档被切出 5 个 chunk 且全部排在前列时，实测
+    ``nDCG@5 = 2.95``，而规范化 nDCG 的理论上限是 1.0。
+    根因是两处口径不一致 —— 分子数的是 chunk、分母算的是文档。
+
+    这种「虚高」比没有指标更危险：它让检索效果看起来比真实更好。
+    折叠到文档级后，分子分母同为文档数，nDCG ∈ [0, 1] 恒成立。
+    """
     relevant = set(relevant_docs)
     if not relevant:
         return float("nan")
+
+    # 文档级排名：同一文档的多个 chunk 只取首次出现的位置计一次分
     dcg = sum(
-        1.0 / math.log2(rank + 1) if hit.doc_name in relevant else 0.0
-        for rank, hit in enumerate(ranked[:k], start=1)
+        1.0 / math.log2(rank + 1)
+        for rank, doc in enumerate(unique_docs(ranked[:k]), start=1)
+        if doc in relevant
     )
     ideal_hits = min(len(relevant), k)
     idcg = sum(1.0 / math.log2(rank + 1) for rank in range(1, ideal_hits + 1))

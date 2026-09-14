@@ -123,6 +123,46 @@ class TestPrecisionAndRank:
         poor = [hit("x", 0.9), hit("y", 0.8), hit("a", 0.7)]
         assert 0.0 < ndcg_at_k(poor, ["a"], 3) < 1.0
 
+    # ---- 回归：DCG 按 chunk 累加、IDCG 按文档数归一，会让 nDCG 超过 1 ----
+    # 该缺陷曾使真实报告里出现 nDCG@10 = 1.37（规范化指标上限为 1.0），
+    # 属于「虚高」，比没有指标更危险。下面几条锁死文档级口径。
+
+    def test_ndcg_never_exceeds_one_with_duplicate_chunks(self):
+        # 单个相关文档被切出 5 个 chunk 且全部排在前列 —— 修复前为 2.9485
+        ranked = [hit("a", 0.9 - i * 0.1) for i in range(5)]
+        ranked += [hit("z", 0.1 - i * 0.01) for i in range(5)]
+        for k in (1, 3, 5, 10):
+            assert ndcg_at_k(ranked, ["a"], k) <= 1.0 + 1e-9
+
+    def test_ndcg_duplicate_chunks_earn_no_extra_credit(self):
+        # 同一文档重复出现，不该比「只出现一次」拿到更高分
+        once = [hit("a", 0.9)] + [hit("z", 0.8 - i * 0.1) for i in range(4)]
+        many = [hit("a", 0.9), hit("a", 0.85), hit("a", 0.8)]
+        many += [hit("z", 0.7), hit("z", 0.65)]
+        assert ndcg_at_k(many, ["a"], 5) == pytest.approx(ndcg_at_k(once, ["a"], 5))
+
+    def test_ndcg_doc_rank_uses_first_occurrence(self):
+        # a 的首个 chunk 排在第 3 位（前面 2 条来自无关文档）→ 按文档级排名第 3
+        ranked = [hit("x", 0.9), hit("y", 0.8), hit("a", 0.7)]
+        assert ndcg_at_k(ranked, ["a"], 3) == pytest.approx(1.0 / math.log2(4))
+
+    def test_ndcg_is_bounded_for_arbitrary_rankings(self):
+        # 属性检查：任意排名下都必须落在 [0, 1]
+        import random
+
+        rng = random.Random(20260914)
+        docs = ["a", "b", "c", "d"]
+        for _ in range(300):
+            ranked = [hit(rng.choice(docs), rng.random()) for _ in range(rng.randint(0, 12))]
+            relevant = rng.sample(docs, rng.randint(1, len(docs)))
+            for k in (1, 3, 5, 10):
+                value = ndcg_at_k(ranked, relevant, k)
+                assert 0.0 - 1e-9 <= value <= 1.0 + 1e-9, (ranked, relevant, k, value)
+
+    def test_ndcg_is_one_when_all_relevant_docs_lead(self):
+        ranked = [hit("a", 0.9), hit("b", 0.8), hit("z", 0.7)]
+        assert ndcg_at_k(ranked, ["a", "b"], 3) == pytest.approx(1.0)
+
 
 # --------------------------------------------------------------------------- #
 # 事实命中
