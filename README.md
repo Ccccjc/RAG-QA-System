@@ -67,12 +67,31 @@
 │   │       ├── agents/          # ReAct / 意图分类 / 三层记忆
 │   │       ├── tools/           # 工具注册表 + 内置工具
 │   │       └── context.py       # 上下文预算工具
-│   ├── tests/                   # pytest（API / 上传回归 / 缓存 / 检索数学 / P0 回归）
+│   ├── evals/                   # 检索效果评估框架（语料 / 题集 / 指标 / 报告）
+│   ├── tests/                   # pytest（237 个用例 / 12 个文件）
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/                    # Streamlit 前端
+├── docs/                        # 深度文档（含索引，见 docs/README.md）
 └── docker-compose.yml
 ```
+
+## 项目文档
+
+根目录只留这份 README 作为入口，深度文档都在 [`docs/`](docs/README.md)：
+
+| 想了解 | 看这份 |
+|---|---|
+| 项目全貌与面试要点 | [docs/项目深度梳理-面试版.md](docs/项目深度梳理-面试版.md) |
+| 整体架构与数据流 | [docs/系统架构设计.md](docs/系统架构设计.md) |
+| 智能体设计（两条工具调用协议） | [docs/AGENT_DESIGN.md](docs/AGENT_DESIGN.md) |
+| 怎么跑起来 / 接口清单 | [docs/前后端联调指南.md](docs/前后端联调指南.md) |
+| 选型为什么这么做 | [docs/重构说明.md](docs/重构说明.md) |
+| 发现缺陷 → 修复 → 回归 | [docs/系统性代码审查报告.md](docs/系统性代码审查报告.md) |
+
+> `docs/` 里还留有**重构前的审计快照**（`代码审查报告.md`、`修改建议.md`）。
+> 它们描述的是当时的状态、引用的部分文件已不存在，`docs/README.md` 顶部已逐份标注，
+> 请勿当作项目现状引用。
 
 ## 快速开始
 
