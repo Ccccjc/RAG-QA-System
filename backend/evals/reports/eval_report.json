@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-09-14 19:25:55",
+  "generated_at": "2026-09-14 19:46:03",
   "environment": {
     "llm_provider": "qwen",
-    "llm_model": "qwen3.7-flash",
+    "llm_model": "qwen-plus",
     "embedding_provider": "qwen",
     "embedding_model": "qwen3.7-text-embedding-flash",
     "embedding_is_mock": false,
@@ -44,7 +44,7 @@
           "chunk_precision": 0.8497,
           "mrr": 0.8497,
           "ndcg": 0.8497,
-          "fact_hit": 0.7824,
+          "fact_hit": 0.7772,
           "refusal_accuracy": 0.0,
           "avg_kept": 1.0
         },
@@ -65,7 +65,7 @@
           "threshold": 0.0,
           "n_queries": 209,
           "doc_recall": 0.9845,
-          "chunk_precision": 0.3451,
+          "chunk_precision": 0.3472,
           "mrr": 0.9097,
           "ndcg": 0.9256,
           "fact_hit": 0.9741,
@@ -77,9 +77,9 @@
           "threshold": 0.0,
           "n_queries": 209,
           "doc_recall": 0.9948,
-          "chunk_precision": 0.201,
-          "mrr": 0.9104,
-          "ndcg": 0.9298,
+          "chunk_precision": 0.2,
+          "mrr": 0.9105,
+          "ndcg": 0.93,
           "fact_hit": 0.9896,
           "refusal_accuracy": 0.0,
           "avg_kept": 10.0
@@ -93,11 +93,11 @@
           "k": 1,
           "threshold": 0.0,
           "n_queries": 209,
-          "doc_recall": 0.8187,
-          "chunk_precision": 0.8446,
-          "mrr": 0.8446,
-          "ndcg": 0.8446,
-          "fact_hit": 0.772,
+          "doc_recall": 0.8238,
+          "chunk_precision": 0.8497,
+          "mrr": 0.8497,
+          "ndcg": 0.8497,
+          "fact_hit": 0.7772,
           "refusal_accuracy": 0.0,
           "avg_kept": 1.0
         },
@@ -107,9 +107,9 @@
           "n_queries": 209,
           "doc_recall": 0.9404,
           "chunk_precision": 0.4491,
-          "mrr": 0.8938,
-          "ndcg": 0.9026,
-          "fact_hit": 0.9016,
+          "mrr": 0.8972,
+          "ndcg": 0.9052,
+          "fact_hit": 0.8964,
           "refusal_accuracy": 0.0,
           "avg_kept": 3.0
         },
@@ -118,9 +118,9 @@
           "threshold": 0.0,
           "n_queries": 209,
           "doc_recall": 0.9508,
-          "chunk_precision": 0.2964,
-          "mrr": 0.8961,
-          "ndcg": 0.9072,
+          "chunk_precision": 0.2933,
+          "mrr": 0.8998,
+          "ndcg": 0.91,
           "fact_hit": 0.9067,
           "refusal_accuracy": 0.0,
           "avg_kept": 5.0
@@ -130,12 +130,12 @@
           "threshold": 0.0,
           "n_queries": 209,
           "doc_recall": 0.9663,
-          "chunk_precision": 0.1584,
-          "mrr": 0.8979,
-          "ndcg": 0.9121,
+          "chunk_precision": 0.1574,
+          "mrr": 0.9019,
+          "ndcg": 0.9152,
           "fact_hit": 0.9171,
           "refusal_accuracy": 0.0,
-          "avg_kept": 9.9761
+          "avg_kept": 9.9426
         }
       }
     },
@@ -159,7 +159,7 @@
           "threshold": 0.0,
           "n_queries": 209,
           "doc_recall": 0.9741,
-          "chunk_precision": 0.4974,
+          "chunk_precision": 0.5009,
           "mrr": 0.905,
           "ndcg": 0.9197,
           "fact_hit": 0.9585,
@@ -171,7 +171,7 @@
           "threshold": 0.0,
           "n_queries": 209,
           "doc_recall": 0.9845,
-          "chunk_precision": 0.3451,
+          "chunk_precision": 0.3461,
           "mrr": 0.9071,
           "ndcg": 0.9237,
           "fact_hit": 0.9741,
@@ -183,9 +183,62 @@
           "threshold": 0.0,
           "n_queries": 209,
           "doc_recall": 0.9948,
-          "chunk_precision": 0.2,
-          "mrr": 0.9078,
-          "ndcg": 0.9279,
+          "chunk_precision": 0.2005,
+          "mrr": 0.9079,
+          "ndcg": 0.9281,
+          "fact_hit": 0.9896,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 10.0
+        }
+      }
+    },
+    {
+      "name": "similarity + LLM 重排",
+      "metrics": {
+        "1": {
+          "k": 1,
+          "threshold": 0.0,
+          "n_queries": 209,
+          "doc_recall": 0.8679,
+          "chunk_precision": 0.8912,
+          "mrr": 0.8912,
+          "ndcg": 0.8912,
+          "fact_hit": 0.8342,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 1.0
+        },
+        "3": {
+          "k": 3,
+          "threshold": 0.0,
+          "n_queries": 209,
+          "doc_recall": 0.956,
+          "chunk_precision": 0.5648,
+          "mrr": 0.924,
+          "ndcg": 0.932,
+          "fact_hit": 0.9482,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 3.0
+        },
+        "5": {
+          "k": 5,
+          "threshold": 0.0,
+          "n_queries": 209,
+          "doc_recall": 0.9767,
+          "chunk_precision": 0.3751,
+          "mrr": 0.9287,
+          "ndcg": 0.9427,
+          "fact_hit": 0.9689,
+          "refusal_accuracy": 0.0,
+          "avg_kept": 5.0
+        },
+        "10": {
+          "k": 10,
+          "threshold": 0.0,
+          "n_queries": 209,
+          "doc_recall": 0.9948,
+          "chunk_precision": 0.201,
+          "mrr": 0.9308,
+          "ndcg": 0.9495,
           "fact_hit": 0.9896,
           "refusal_accuracy": 0.0,
           "avg_kept": 10.0
@@ -206,7 +259,7 @@
           "threshold": 0.0,
           "n_queries": 209,
           "doc_recall": 0.9845,
-          "chunk_precision": 0.3451,
+          "chunk_precision": 0.3472,
           "mrr": 0.9097,
           "ndcg": 0.9256,
           "fact_hit": 0.9741,
@@ -218,7 +271,7 @@
           "threshold": 0.05,
           "n_queries": 209,
           "doc_recall": 0.9845,
-          "chunk_precision": 0.3451,
+          "chunk_precision": 0.3472,
           "mrr": 0.9097,
           "ndcg": 0.9256,
           "fact_hit": 0.9741,
@@ -230,7 +283,7 @@
           "threshold": 0.1,
           "n_queries": 209,
           "doc_recall": 0.9845,
-          "chunk_precision": 0.3451,
+          "chunk_precision": 0.3472,
           "mrr": 0.9097,
           "ndcg": 0.9256,
           "fact_hit": 0.9741,
@@ -242,7 +295,7 @@
           "threshold": 0.15,
           "n_queries": 209,
           "doc_recall": 0.9845,
-          "chunk_precision": 0.3451,
+          "chunk_precision": 0.3472,
           "mrr": 0.9097,
           "ndcg": 0.9256,
           "fact_hit": 0.9741,
@@ -254,7 +307,7 @@
           "threshold": 0.2,
           "n_queries": 209,
           "doc_recall": 0.9845,
-          "chunk_precision": 0.3451,
+          "chunk_precision": 0.3472,
           "mrr": 0.9097,
           "ndcg": 0.9256,
           "fact_hit": 0.9741,
@@ -266,7 +319,7 @@
           "threshold": 0.25,
           "n_queries": 209,
           "doc_recall": 0.9845,
-          "chunk_precision": 0.3451,
+          "chunk_precision": 0.3472,
           "mrr": 0.9097,
           "ndcg": 0.9256,
           "fact_hit": 0.9741,
@@ -278,7 +331,7 @@
           "threshold": 0.3,
           "n_queries": 209,
           "doc_recall": 0.9845,
-          "chunk_precision": 0.3451,
+          "chunk_precision": 0.3472,
           "mrr": 0.9097,
           "ndcg": 0.9256,
           "fact_hit": 0.9741,
@@ -290,60 +343,60 @@
           "threshold": 0.35,
           "n_queries": 209,
           "doc_recall": 0.9845,
-          "chunk_precision": 0.3527,
+          "chunk_precision": 0.3534,
           "mrr": 0.9097,
           "ndcg": 0.9256,
           "fact_hit": 0.9741,
           "refusal_accuracy": 0.0,
-          "avg_kept": 4.9091
+          "avg_kept": 4.9282
         },
         {
           "k": 5,
           "threshold": 0.4,
           "n_queries": 209,
           "doc_recall": 0.9845,
-          "chunk_precision": 0.3871,
+          "chunk_precision": 0.391,
           "mrr": 0.9097,
           "ndcg": 0.9256,
           "fact_hit": 0.9741,
-          "refusal_accuracy": 0.1875,
-          "avg_kept": 4.555
+          "refusal_accuracy": 0.125,
+          "avg_kept": 4.5598
         },
         {
           "k": 5,
           "threshold": 0.45,
           "n_queries": 209,
-          "doc_recall": 0.9585,
-          "chunk_precision": 0.4924,
-          "mrr": 0.8898,
-          "ndcg": 0.9042,
-          "fact_hit": 0.9482,
-          "refusal_accuracy": 0.25,
-          "avg_kept": 3.4785
+          "doc_recall": 0.9637,
+          "chunk_precision": 0.4958,
+          "mrr": 0.895,
+          "ndcg": 0.9094,
+          "fact_hit": 0.9534,
+          "refusal_accuracy": 0.1875,
+          "avg_kept": 3.512
         },
         {
           "k": 5,
           "threshold": 0.5,
           "n_queries": 209,
-          "doc_recall": 0.8705,
-          "chunk_precision": 0.6422,
-          "mrr": 0.832,
-          "ndcg": 0.836,
-          "fact_hit": 0.8549,
+          "doc_recall": 0.8756,
+          "chunk_precision": 0.6495,
+          "mrr": 0.8345,
+          "ndcg": 0.8393,
+          "fact_hit": 0.8601,
           "refusal_accuracy": 0.375,
-          "avg_kept": 2.11
+          "avg_kept": 2.1053
         },
         {
           "k": 5,
           "threshold": 0.55,
           "n_queries": 209,
-          "doc_recall": 0.6969,
-          "chunk_precision": 0.6072,
-          "mrr": 0.6789,
-          "ndcg": 0.6791,
+          "doc_recall": 0.6995,
+          "chunk_precision": 0.6158,
+          "mrr": 0.6867,
+          "ndcg": 0.6842,
           "fact_hit": 0.6788,
-          "refusal_accuracy": 0.5625,
-          "avg_kept": 1.2153
+          "refusal_accuracy": 0.625,
+          "avg_kept": 1.2105
         },
         {
           "k": 5,
@@ -367,7 +420,7 @@
           "ndcg": 0.2265,
           "fact_hit": 0.2228,
           "refusal_accuracy": 1.0,
-          "avg_kept": 0.2536
+          "avg_kept": 0.2584
         },
         {
           "k": 5,
@@ -390,7 +443,7 @@
       "question": "一线城市出差的住宿报销标准是多少？",
       "category": "single_fact",
       "top1_doc": "demo_handbook.txt",
-      "top1_score": 0.6389,
+      "top1_score": 0.6399,
       "hit": true,
       "fact_hit": true
     },
@@ -399,7 +452,7 @@
       "question": "出差结束后多久内必须提交报销申请？",
       "category": "single_fact",
       "top1_doc": "12_会议与商务费用管理.txt",
-      "top1_score": 0.6496,
+      "top1_score": 0.6506,
       "hit": true,
       "fact_hit": true
     },
@@ -408,7 +461,7 @@
       "question": "出差期间因公产生的餐费按什么标准报销？",
       "category": "single_fact",
       "top1_doc": "15_财务报销与付款管理规定.txt",
-      "top1_score": 0.5682,
+      "top1_score": 0.5692,
       "hit": true,
       "fact_hit": true
     },
@@ -417,7 +470,7 @@
       "question": "年假最多可以结转多少天到次年？",
       "category": "single_fact",
       "top1_doc": "demo_handbook.txt",
-      "top1_score": 0.5093,
+      "top1_score": 0.4995,
       "hit": true,
       "fact_hit": true
     },
@@ -426,7 +479,7 @@
       "question": "办公账号密码的最短长度要求是多少？",
       "category": "single_fact",
       "top1_doc": "demo_handbook.txt",
-      "top1_score": 0.5712,
+      "top1_score": 0.5768,
       "hit": true,
       "fact_hit": true
     },
@@ -435,7 +488,7 @@
       "question": "密码多长时间需要强制更换一次？",
       "category": "single_fact",
       "top1_doc": "11_产品常见问题FAQ.txt",
-      "top1_score": 0.5213,
+      "top1_score": 0.5211,
       "hit": true,
       "fact_hit": true
     },
@@ -444,7 +497,7 @@
       "question": "非工作时段值班工程师需要在多久内响应告警？",
       "category": "single_fact",
       "top1_doc": "demo_handbook.txt",
-      "top1_score": 0.7683,
+      "top1_score": 0.7656,
       "hit": true,
       "fact_hit": true
     },
@@ -453,7 +506,7 @@
       "question": "一级故障的恢复时限与复盘要求是什么？",
       "category": "cross_doc",
       "top1_doc": "demo_handbook.txt",
-      "top1_score": 0.6926,
+      "top1_score": 0.6988,
       "hit": true,
       "fact_hit": true
     },
@@ -462,7 +515,7 @@
       "question": "核心工作时段是几点到几点？",
       "category": "single_fact",
       "top1_doc": "03_IT服务支持与SLA.txt",
-      "top1_score": 0.533,
+      "top1_score": 0.5342,
       "hit": true,
       "fact_hit": true
     },
@@ -471,7 +524,7 @@
       "question": "事假全年累计上限是多少天？",
       "category": "single_fact",
       "top1_doc": "01_考勤与休假制度.txt",
-      "top1_score": 0.5105,
+      "top1_score": 0.5143,
       "hit": true,
       "fact_hit": true
     },
@@ -480,7 +533,7 @@
       "question": "陪产假有多少天？",
       "category": "single_fact",
       "top1_doc": "01_考勤与休假制度.txt",
-      "top1_score": 0.5382,
+      "top1_score": 0.5367,
       "hit": true,
       "fact_hit": true
     },
@@ -489,7 +542,7 @@
       "question": "加班折算的调休需要在多久内使用完？",
       "category": "single_fact",
       "top1_doc": "01_考勤与休假制度.txt",
-      "top1_score": 0.4962,
+      "top1_score": 0.5049,
       "hit": true,
       "fact_hit": true
     },
@@ -498,7 +551,7 @@
       "question": "忘记打卡每月可以申请补签几次？",
       "category": "single_fact",
       "top1_doc": "01_考勤与休假制度.txt",
-      "top1_score": 0.7373,
+      "top1_score": 0.736,
       "hit": true,
       "fact_hit": true
     },
@@ -507,7 +560,7 @@
       "question": "连续旷工多少天会按严重违反劳动纪律处理？",
       "category": "single_fact",
       "top1_doc": "01_考勤与休假制度.txt",
-      "top1_score": 0.6549,
+      "top1_score": 0.6574,
       "hit": true,
       "fact_hit": true
     },
@@ -533,8 +586,8 @@
       "qid": "q015",
       "question": "发现安全事件后需要在多久内上报？",
       "category": "single_fact",
-      "top1_doc": "demo_handbook.txt",
-      "top1_score": 0.5539,
+      "top1_doc": "32_信息安全事件响应预案.txt",
+      "top1_score": 0.5526,
       "hit": false,
       "fact_hit": false
     },
@@ -543,7 +596,7 @@
       "question": "可移动存储介质接入办公终端有哪些要求？",
       "category": "single_fact",
       "top1_doc": "02_信息安全与数据合规规范.txt",
-      "top1_score": 0.639,
+      "top1_score": 0.6429,
       "hit": true,
       "fact_hit": true
     },
@@ -552,7 +605,7 @@
       "question": "生产环境的变更窗口是什么时间？",
       "category": "single_fact",
       "top1_doc": "03_IT服务支持与SLA.txt",
-      "top1_score": 0.5343,
+      "top1_score": 0.5386,
       "hit": true,
       "fact_hit": true
     },
@@ -561,7 +614,7 @@
       "question": "笔记本电脑的折旧周期是几年？",
       "category": "single_fact",
       "top1_doc": "03_IT服务支持与SLA.txt",
-      "top1_score": 0.7387,
+      "top1_score": 0.74,
       "hit": true,
       "fact_hit": true
     },
@@ -570,7 +623,7 @@
       "question": "P2 二级故障要求多久内恢复？",
       "category": "single_fact",
       "top1_doc": "demo_handbook.txt",
-      "top1_score": 0.557,
+      "top1_score": 0.5582,
       "hit": true,
       "fact_hit": true
     },
@@ -579,7 +632,7 @@
       "question": "采购金额超过多少需要取得三家供应商报价？",
       "category": "single_fact",
       "top1_doc": "04_采购与供应商管理流程.txt",
-      "top1_score": 0.607,
+      "top1_score": 0.6101,
       "hit": true,
       "fact_hit": true
     },
@@ -588,7 +641,7 @@
       "question": "采购预付款的比例上限是多少？",
       "category": "single_fact",
       "top1_doc": "04_采购与供应商管理流程.txt",
-      "top1_score": 0.5155,
+      "top1_score": 0.5128,
       "hit": true,
       "fact_hit": true
     },
@@ -606,7 +659,7 @@
       "question": "因技术独有确需单一来源采购时需要谁批准？",
       "category": "single_fact",
       "top1_doc": "04_采购与供应商管理流程.txt",
-      "top1_score": 0.5464,
+      "top1_score": 0.5407,
       "hit": true,
       "fact_hit": true
     },
@@ -615,7 +668,7 @@
       "question": "询价函的有效报价期是怎么要求的？",
       "category": "single_fact",
       "top1_doc": "04_采购与供应商管理流程.txt",
-      "top1_score": 0.6292,
+      "top1_score": 0.628,
       "hit": true,
       "fact_hit": true
     },
@@ -624,7 +677,7 @@
       "question": "合同期限 3 年以上的员工试用期是多久？",
       "category": "single_fact",
       "top1_doc": "05_入职与试用期管理.txt",
-      "top1_score": 0.5934,
+      "top1_score": 0.6047,
       "hit": true,
       "fact_hit": true
     },
@@ -633,7 +686,7 @@
       "question": "六个月试用期的考核在第几个月完成？",
       "category": "single_fact",
       "top1_doc": "05_入职与试用期管理.txt",
-      "top1_score": 0.5468,
+      "top1_score": 0.5502,
       "hit": true,
       "fact_hit": true
     },
@@ -642,7 +695,7 @@
       "question": "新员工需要在入职多久内完成必修培训？",
       "category": "single_fact",
       "top1_doc": "05_入职与试用期管理.txt",
-      "top1_score": 0.5927,
+      "top1_score": 0.6014,
       "hit": true,
       "fact_hit": true
     },
@@ -651,7 +704,7 @@
       "question": "工牌遗失补办的工本费是多少？",
       "category": "single_fact",
       "top1_doc": "05_入职与试用期管理.txt",
-      "top1_score": 0.6824,
+      "top1_score": 0.6817,
       "hit": true,
       "fact_hit": true
     },
@@ -660,7 +713,7 @@
       "question": "绩效等级 A 的分布比例不超过多少？",
       "category": "single_fact",
       "top1_doc": "06_绩效考核制度.txt",
-      "top1_score": 0.4979,
+      "top1_score": 0.4966,
       "hit": true,
       "fact_hit": true
     },
@@ -678,7 +731,7 @@
       "question": "年度调薪窗口是哪个月？",
       "category": "cross_doc",
       "top1_doc": "16_薪酬结构与福利政策.txt",
-      "top1_score": 0.5624,
+      "top1_score": 0.5641,
       "hit": true,
       "fact_hit": true
     },
@@ -696,7 +749,7 @@
       "question": "绩效面谈未完成会有什么后果？",
       "category": "single_fact",
       "top1_doc": "06_绩效考核制度.txt",
-      "top1_score": 0.5848,
+      "top1_score": 0.5822,
       "hit": true,
       "fact_hit": true
     },
@@ -741,7 +794,7 @@
       "question": "必修课考试未通过的补考时限是多久？",
       "category": "single_fact",
       "top1_doc": "07_培训与职级晋升体系.txt",
-      "top1_score": 0.6131,
+      "top1_score": 0.6159,
       "hit": true,
       "fact_hit": true
     },
@@ -768,7 +821,7 @@
       "question": "一般投诉需要在几个工作日内闭环？",
       "category": "single_fact",
       "top1_doc": "08_客户工单与投诉处理规范.txt",
-      "top1_score": 0.7079,
+      "top1_score": 0.7067,
       "hit": true,
       "fact_hit": true
     },
@@ -777,7 +830,7 @@
       "question": "客户满意度评分低于多少需要启动二次处理？",
       "category": "single_fact",
       "top1_doc": "37_客户满意度调研与分析规范.txt",
-      "top1_score": 0.6046,
+      "top1_score": 0.6055,
       "hit": true,
       "fact_hit": true
     },
@@ -786,7 +839,7 @@
       "question": "工单分为哪几个类别？",
       "category": "single_fact",
       "top1_doc": "08_客户工单与投诉处理规范.txt",
-      "top1_score": 0.6215,
+      "top1_score": 0.623,
       "hit": true,
       "fact_hit": true
     },
@@ -795,7 +848,7 @@
       "question": "工单关闭后多久内客户可以申请重新打开？",
       "category": "single_fact",
       "top1_doc": "08_客户工单与投诉处理规范.txt",
-      "top1_score": 0.6561,
+      "top1_score": 0.6598,
       "hit": true,
       "fact_hit": true
     },
@@ -849,7 +902,7 @@
       "question": "制度类文档多久需要复核一次？",
       "category": "single_fact",
       "top1_doc": "10_知识库文档管理规范.txt",
-      "top1_score": 0.6206,
+      "top1_score": 0.6203,
       "hit": true,
       "fact_hit": true
     },
@@ -867,7 +920,7 @@
       "question": "文档上传后多久需要完成索引？",
       "category": "single_fact",
       "top1_doc": "10_知识库文档管理规范.txt",
-      "top1_score": 0.6883,
+      "top1_score": 0.6857,
       "hit": true,
       "fact_hit": true
     },
@@ -876,7 +929,7 @@
       "question": "文档删除后的保留期是多久？",
       "category": "single_fact",
       "top1_doc": "10_知识库文档管理规范.txt",
-      "top1_score": 0.5965,
+      "top1_score": 0.5967,
       "hit": true,
       "fact_hit": true
     },
@@ -885,7 +938,7 @@
       "question": "星海云盘单个文件的上传上限是多少？",
       "category": "single_fact",
       "top1_doc": "20_星海云盘产品技术白皮书.txt",
-      "top1_score": 0.763,
+      "top1_score": 0.7647,
       "hit": true,
       "fact_hit": true
     },
@@ -894,7 +947,7 @@
       "question": "免费版会议的单场时长限制是多少？",
       "category": "single_fact",
       "top1_doc": "21_星海会议产品技术白皮书.txt",
-      "top1_score": 0.6333,
+      "top1_score": 0.6297,
       "hit": true,
       "fact_hit": true
     },
@@ -903,7 +956,7 @@
       "question": "星海工单开放 API 的默认限流是多少？",
       "category": "single_fact",
       "top1_doc": "22_星海工单产品技术白皮书.txt",
-      "top1_score": 0.7054,
+      "top1_score": 0.7052,
       "hit": true,
       "fact_hit": true
     },
@@ -912,7 +965,7 @@
       "question": "团队空间的默认容量是多少？",
       "category": "single_fact",
       "top1_doc": "20_星海云盘产品技术白皮书.txt",
-      "top1_score": 0.5181,
+      "top1_score": 0.5216,
       "hit": true,
       "fact_hit": true
     },
@@ -921,7 +974,7 @@
       "question": "电子发票在申请后多久内开具？",
       "category": "single_fact",
       "top1_doc": "15_财务报销与付款管理规定.txt",
-      "top1_score": 0.4638,
+      "top1_score": 0.4652,
       "hit": true,
       "fact_hit": true
     },
@@ -939,7 +992,7 @@
       "question": "单个账号最多可以在几台设备上同时保持登录？",
       "category": "single_fact",
       "top1_doc": "11_产品常见问题FAQ.txt",
-      "top1_score": 0.6916,
+      "top1_score": 0.6973,
       "hit": true,
       "fact_hit": true
     },
@@ -948,7 +1001,7 @@
       "question": "成员离职后管理员需要在多久内停用其账号？",
       "category": "single_fact",
       "top1_doc": "11_产品常见问题FAQ.txt",
-      "top1_score": 0.6838,
+      "top1_score": 0.6824,
       "hit": true,
       "fact_hit": true
     },
@@ -957,7 +1010,7 @@
       "question": "商务宴请的人均费用上限是多少？",
       "category": "single_fact",
       "top1_doc": "12_会议与商务费用管理.txt",
-      "top1_score": 0.5872,
+      "top1_score": 0.5884,
       "hit": true,
       "fact_hit": true
     },
@@ -966,7 +1019,7 @@
       "question": "商务礼品每人全年累计上限是多少？",
       "category": "single_fact",
       "top1_doc": "18_商业道德与利益冲突管理.txt",
-      "top1_score": 0.528,
+      "top1_score": 0.5272,
       "hit": true,
       "fact_hit": true
     },
@@ -975,7 +1028,7 @@
       "question": "外部会议场地的单场费用上限是多少？",
       "category": "single_fact",
       "top1_doc": "12_会议与商务费用管理.txt",
-      "top1_score": 0.6252,
+      "top1_score": 0.6266,
       "hit": true,
       "fact_hit": true
     },
@@ -984,7 +1037,7 @@
       "question": "会议室预订后多久未签到会被自动释放？",
       "category": "single_fact",
       "top1_doc": "11_产品常见问题FAQ.txt",
-      "top1_score": 0.4913,
+      "top1_score": 0.4897,
       "hit": true,
       "fact_hit": true
     },
@@ -1002,7 +1055,7 @@
       "question": "费用报销单据超过多久提交将不予受理？",
       "category": "single_fact",
       "top1_doc": "12_会议与商务费用管理.txt",
-      "top1_score": 0.6823,
+      "top1_score": 0.6826,
       "hit": true,
       "fact_hit": true
     },
@@ -1011,7 +1064,7 @@
       "question": "单个合并请求的代码变更量建议不超过多少行？",
       "category": "single_fact",
       "top1_doc": "13_研发流程与代码发布规范.txt",
-      "top1_score": 0.5699,
+      "top1_score": 0.5717,
       "hit": true,
       "fact_hit": true
     },
@@ -1020,7 +1073,7 @@
       "question": "生产发布的首批灰度流量比例是多少？",
       "category": "single_fact",
       "top1_doc": "13_研发流程与代码发布规范.txt",
-      "top1_score": 0.5592,
+      "top1_score": 0.5613,
       "hit": true,
       "fact_hit": true
     },
@@ -1029,7 +1082,7 @@
       "question": "灰度期间错误率上升多少需要立即回滚？",
       "category": "single_fact",
       "top1_doc": "13_研发流程与代码发布规范.txt",
-      "top1_score": 0.6452,
+      "top1_score": 0.6441,
       "hit": true,
       "fact_hit": true
     },
@@ -1047,7 +1100,7 @@
       "question": "项目延期超过多久需要提交纠偏方案？",
       "category": "single_fact",
       "top1_doc": "14_项目管理与需求变更流程.txt",
-      "top1_score": 0.4749,
+      "top1_score": 0.4765,
       "hit": true,
       "fact_hit": true
     },
@@ -1056,7 +1109,7 @@
       "question": "项目进度报告的提交频次是多少？",
       "category": "single_fact",
       "top1_doc": "14_项目管理与需求变更流程.txt",
-      "top1_score": 0.4496,
+      "top1_score": 0.4494,
       "hit": true,
       "fact_hit": true
     },
@@ -1065,7 +1118,7 @@
       "question": "备用金的单笔上限与使用周期分别是多少？",
       "category": "single_fact",
       "top1_doc": "15_财务报销与付款管理规定.txt",
-      "top1_score": 0.6424,
+      "top1_score": 0.6428,
       "hit": true,
       "fact_hit": true
     },
@@ -1083,7 +1136,7 @@
       "question": "基本工资与岗位工资的发放日是每月几号？",
       "category": "single_fact",
       "top1_doc": "16_薪酬结构与福利政策.txt",
-      "top1_score": 0.5393,
+      "top1_score": 0.5362,
       "hit": true,
       "fact_hit": true
     },
@@ -1092,7 +1145,7 @@
       "question": "试用期薪资按转正后的百分之多少发放？",
       "category": "single_fact",
       "top1_doc": "16_薪酬结构与福利政策.txt",
-      "top1_score": 0.5604,
+      "top1_score": 0.5548,
       "hit": true,
       "fact_hit": true
     },
@@ -1101,7 +1154,7 @@
       "question": "年度体检的费用额度是多少？",
       "category": "single_fact",
       "top1_doc": "42_员工关怀与EAP支持计划.txt",
-      "top1_score": 0.5185,
+      "top1_score": 0.5165,
       "hit": true,
       "fact_hit": true
     },
@@ -1110,7 +1163,7 @@
       "question": "交通补贴每月是多少？",
       "category": "single_fact",
       "top1_doc": "16_薪酬结构与福利政策.txt",
-      "top1_score": 0.6177,
+      "top1_score": 0.6181,
       "hit": true,
       "fact_hit": true
     },
@@ -1119,7 +1172,7 @@
       "question": "员工提出申诉的时限是多久？",
       "category": "single_fact",
       "top1_doc": "17_员工申诉与劳动关系处理.txt",
-      "top1_score": 0.6877,
+      "top1_score": 0.6928,
       "hit": true,
       "fact_hit": true
     },
@@ -1128,7 +1181,7 @@
       "question": "申诉答复时限是多久？",
       "category": "single_fact",
       "top1_doc": "17_员工申诉与劳动关系处理.txt",
-      "top1_score": 0.6327,
+      "top1_score": 0.6373,
       "hit": true,
       "fact_hit": true
     },
@@ -1137,7 +1190,7 @@
       "question": "员工收到价值超过多少的礼品需要申报？",
       "category": "single_fact",
       "top1_doc": "18_商业道德与利益冲突管理.txt",
-      "top1_score": 0.6297,
+      "top1_score": 0.6277,
       "hit": true,
       "fact_hit": true
     },
@@ -1146,7 +1199,7 @@
       "question": "利益冲突申报多久需要更新一次？",
       "category": "single_fact",
       "top1_doc": "18_商业道德与利益冲突管理.txt",
-      "top1_score": 0.5876,
+      "top1_score": 0.5862,
       "hit": true,
       "fact_hit": true
     },
@@ -1155,7 +1208,7 @@
       "question": "敏感字段单次导出超过多少条需要安全部门二次确认？",
       "category": "single_fact",
       "top1_doc": "19_客户数据保护与隐私合规细则.txt",
-      "top1_score": 0.6301,
+      "top1_score": 0.6394,
       "hit": true,
       "fact_hit": true
     },
@@ -1164,7 +1217,7 @@
       "question": "客户数据访问日志需要保留多久？",
       "category": "single_fact",
       "top1_doc": "19_客户数据保护与隐私合规细则.txt",
-      "top1_score": 0.6311,
+      "top1_score": 0.6357,
       "hit": true,
       "fact_hit": true
     },
@@ -1173,7 +1226,7 @@
       "question": "导出文件的默认有效期是多久？",
       "category": "single_fact",
       "top1_doc": "11_产品常见问题FAQ.txt",
-      "top1_score": 0.5004,
+      "top1_score": 0.5042,
       "hit": true,
       "fact_hit": true
     },
@@ -1182,7 +1235,7 @@
       "question": "星海云盘的数据持久性设计目标是多少？",
       "category": "single_fact",
       "top1_doc": "20_星海云盘产品技术白皮书.txt",
-      "top1_score": 0.7135,
+      "top1_score": 0.716,
       "hit": true,
       "fact_hit": true
     },
@@ -1191,7 +1244,7 @@
       "question": "星海云盘的文件采用几副本存储？",
       "category": "single_fact",
       "top1_doc": "20_星海云盘产品技术白皮书.txt",
-      "top1_score": 0.7812,
+      "top1_score": 0.7815,
       "hit": true,
       "fact_hit": true
     },
@@ -1200,7 +1253,7 @@
       "question": "星海云盘外链分享的默认有效期与最长期限是多少？",
       "category": "single_fact",
       "top1_doc": "20_星海云盘产品技术白皮书.txt",
-      "top1_score": 0.6837,
+      "top1_score": 0.6865,
       "hit": true,
       "fact_hit": true
     },
@@ -1209,7 +1262,7 @@
       "question": "星海会议单场会议最多支持多少人同时在线？",
       "category": "single_fact",
       "top1_doc": "21_星海会议产品技术白皮书.txt",
-      "top1_score": 0.6927,
+      "top1_score": 0.6931,
       "hit": true,
       "fact_hit": true
     },
@@ -1227,7 +1280,7 @@
       "question": "星海会议纪要语音转写的准确率约为多少？",
       "category": "single_fact",
       "top1_doc": "21_星海会议产品技术白皮书.txt",
-      "top1_score": 0.6383,
+      "top1_score": 0.6381,
       "hit": true,
       "fact_hit": true
     },
@@ -1236,7 +1289,7 @@
       "question": "星海工单最多可配置多少条自动派单规则？",
       "category": "single_fact",
       "top1_doc": "11_产品常见问题FAQ.txt",
-      "top1_score": 0.6583,
+      "top1_score": 0.6597,
       "hit": true,
       "fact_hit": true
     },
@@ -1254,7 +1307,7 @@
       "question": "星海工单历史数据默认保留多久？",
       "category": "single_fact",
       "top1_doc": "11_产品常见问题FAQ.txt",
-      "top1_score": 0.7158,
+      "top1_score": 0.7133,
       "hit": true,
       "fact_hit": false
     },
@@ -1290,7 +1343,7 @@
       "question": "单个自然年度累计赔偿的上限是多少？",
       "category": "single_fact",
       "top1_doc": "42_员工关怀与EAP支持计划.txt",
-      "top1_score": 0.4301,
+      "top1_score": 0.4253,
       "hit": false,
       "fact_hit": false
     },
@@ -1299,7 +1352,7 @@
       "question": "对外 SLA 的年度服务复盘会议什么时候召开？",
       "category": "single_fact",
       "top1_doc": "24_对外服务等级协议SLA承诺条款.txt",
-      "top1_score": 0.4921,
+      "top1_score": 0.4928,
       "hit": true,
       "fact_hit": true
     },
@@ -1308,7 +1361,7 @@
       "question": "除 MIT、Apache-2.0、BSD 之外的许可证需要谁审核？",
       "category": "single_fact",
       "top1_doc": "25_知识产权与开源软件使用规范.txt",
-      "top1_score": 0.4593,
+      "top1_score": 0.46,
       "hit": true,
       "fact_hit": true
     },
@@ -1317,7 +1370,7 @@
       "question": "禁止引入哪种许可证类型的开源软件？",
       "category": "single_fact",
       "top1_doc": "25_知识产权与开源软件使用规范.txt",
-      "top1_score": 0.5705,
+      "top1_score": 0.5677,
       "hit": true,
       "fact_hit": true
     },
@@ -1326,7 +1379,7 @@
       "question": "固定资产盘点多久开展一次？",
       "category": "single_fact",
       "top1_doc": "26_办公室安全与资产管理制度.txt",
-      "top1_score": 0.5453,
+      "top1_score": 0.5444,
       "hit": true,
       "fact_hit": true
     },
@@ -1335,7 +1388,7 @@
       "question": "资产盘点差异率超过多少需要专项整改？",
       "category": "single_fact",
       "top1_doc": "26_办公室安全与资产管理制度.txt",
-      "top1_score": 0.5035,
+      "top1_score": 0.5001,
       "hit": true,
       "fact_hit": true
     },
@@ -1353,7 +1406,7 @@
       "question": "数据任务上线前的比对差异率上限是多少？",
       "category": "single_fact",
       "top1_doc": "27_数据仓库与报表开发规范.txt",
-      "top1_score": 0.5005,
+      "top1_score": 0.5017,
       "hit": true,
       "fact_hit": true
     },
@@ -1362,7 +1415,7 @@
       "question": "临时表的命名前缀与清理周期是什么？",
       "category": "single_fact",
       "top1_doc": "27_数据仓库与报表开发规范.txt",
-      "top1_score": 0.4497,
+      "top1_score": 0.45,
       "hit": true,
       "fact_hit": true
     },
@@ -1371,7 +1424,7 @@
       "question": "客户健康度评分低于多少会触发预警？",
       "category": "single_fact",
       "top1_doc": "28_客户成功与续约管理流程.txt",
-      "top1_score": 0.5305,
+      "top1_score": 0.5301,
       "hit": true,
       "fact_hit": true
     },
@@ -1380,7 +1433,7 @@
       "question": "续费提醒在什么时候触发？",
       "category": "single_fact",
       "top1_doc": "28_客户成功与续约管理流程.txt",
-      "top1_score": 0.5335,
+      "top1_score": 0.5323,
       "hit": true,
       "fact_hit": true
     },
@@ -1389,7 +1442,7 @@
       "question": "关键岗位的招聘需要谁批准才能启动？",
       "category": "single_fact",
       "top1_doc": "29_招聘与面试流程规范.txt",
-      "top1_score": 0.6045,
+      "top1_score": 0.6037,
       "hit": true,
       "fact_hit": true
     },
@@ -1398,7 +1451,7 @@
       "question": "内部推荐奖金的标准是多少？",
       "category": "single_fact",
       "top1_doc": "16_薪酬结构与福利政策.txt",
-      "top1_score": 0.5436,
+      "top1_score": 0.5424,
       "hit": true,
       "fact_hit": true
     },
@@ -1407,7 +1460,7 @@
       "question": "平均招聘周期的起算点与目标是多少？",
       "category": "single_fact",
       "top1_doc": "29_招聘与面试流程规范.txt",
-      "top1_score": 0.5036,
+      "top1_score": 0.5034,
       "hit": true,
       "fact_hit": true
     },
@@ -1416,7 +1469,7 @@
       "question": "技术岗位面试的实操环节有哪些要求？",
       "category": "single_fact",
       "top1_doc": "29_招聘与面试流程规范.txt",
-      "top1_score": 0.6133,
+      "top1_score": 0.6108,
       "hit": true,
       "fact_hit": true
     },
@@ -1434,7 +1487,7 @@
       "question": "哪些岗位的候选人必须完成背景调查？",
       "category": "single_fact",
       "top1_doc": "29_招聘与面试流程规范.txt",
-      "top1_score": 0.5929,
+      "top1_score": 0.59,
       "hit": true,
       "fact_hit": true
     },
@@ -1452,7 +1505,7 @@
       "question": "数据迁移前的抽样校验比例要求是多少？",
       "category": "single_fact",
       "top1_doc": "43_数据脱敏与测试数据管理规范.txt",
-      "top1_score": 0.4889,
+      "top1_score": 0.4876,
       "hit": true,
       "fact_hit": true
     },
@@ -1461,7 +1514,7 @@
       "question": "试运行期不得少于多少天？",
       "category": "single_fact",
       "top1_doc": "30_客户交付实施与验收流程.txt",
-      "top1_score": 0.5934,
+      "top1_score": 0.5939,
       "hit": true,
       "fact_hit": true
     },
@@ -1470,7 +1523,7 @@
       "question": "上线后的稳定观察期是多久？",
       "category": "single_fact",
       "top1_doc": "30_客户交付实施与验收流程.txt",
-      "top1_score": 0.5913,
+      "top1_score": 0.5932,
       "hit": true,
       "fact_hit": true
     },
@@ -1488,7 +1541,7 @@
       "question": "交付文档需要在多久内归档至知识库？",
       "category": "single_fact",
       "top1_doc": "30_客户交付实施与验收流程.txt",
-      "top1_score": 0.6645,
+      "top1_score": 0.6651,
       "hit": true,
       "fact_hit": true
     },
@@ -1497,7 +1550,7 @@
       "question": "申请准入的供应商需要成立满几年？",
       "category": "single_fact",
       "top1_doc": "31_供应商准入与年度评估细则.txt",
-      "top1_score": 0.6517,
+      "top1_score": 0.6527,
       "hit": true,
       "fact_hit": true
     },
@@ -1506,7 +1559,7 @@
       "question": "供应商准入评审各维度的权重是多少？",
       "category": "single_fact",
       "top1_doc": "31_供应商准入与年度评估细则.txt",
-      "top1_score": 0.6362,
+      "top1_score": 0.6353,
       "hit": true,
       "fact_hit": true
     },
@@ -1524,7 +1577,7 @@
       "question": "供应商年度评估的季度权重如何分配？",
       "category": "single_fact",
       "top1_doc": "31_供应商准入与年度评估细则.txt",
-      "top1_score": 0.7094,
+      "top1_score": 0.709,
       "hit": true,
       "fact_hit": true
     },
@@ -1533,7 +1586,7 @@
       "question": "列入黑名单的供应商多久内不得再次申请准入？",
       "category": "single_fact",
       "top1_doc": "31_供应商准入与年度评估细则.txt",
-      "top1_score": 0.6513,
+      "top1_score": 0.6505,
       "hit": true,
       "fact_hit": true
     },
@@ -1560,7 +1613,7 @@
       "question": "信息安全事件分级初判的时限是多久？",
       "category": "single_fact",
       "top1_doc": "32_信息安全事件响应预案.txt",
-      "top1_score": 0.6015,
+      "top1_score": 0.5985,
       "hit": true,
       "fact_hit": true
     },
@@ -1578,7 +1631,7 @@
       "question": "完整证据链的保存期限是多久？",
       "category": "single_fact",
       "top1_doc": "09_数据备份与灾备预案.txt",
-      "top1_score": 0.5185,
+      "top1_score": 0.5222,
       "hit": true,
       "fact_hit": true
     },
@@ -1623,7 +1676,7 @@
       "question": "单个版本纳入的需求数量上限是多少？",
       "category": "single_fact",
       "top1_doc": "33_产品需求管理与PRD规范.txt",
-      "top1_score": 0.483,
+      "top1_score": 0.4826,
       "hit": true,
       "fact_hit": true
     },
@@ -1632,7 +1685,7 @@
       "question": "PRD 首次评审稿需要在会前多久发出？",
       "category": "single_fact",
       "top1_doc": "33_产品需求管理与PRD规范.txt",
-      "top1_score": 0.6159,
+      "top1_score": 0.6239,
       "hit": true,
       "fact_hit": true
     },
@@ -1668,7 +1721,7 @@
       "question": "柴油发电机的带载测试频次是多少？",
       "category": "single_fact",
       "top1_doc": "34_数据中心与机房运维规范.txt",
-      "top1_score": 0.4435,
+      "top1_score": 0.4474,
       "hit": true,
       "fact_hit": true
     },
@@ -1677,7 +1730,7 @@
       "question": "单机柜功率密度超过多少需要单独评估供电与散热？",
       "category": "single_fact",
       "top1_doc": "34_数据中心与机房运维规范.txt",
-      "top1_score": 0.6434,
+      "top1_score": 0.643,
       "hit": true,
       "fact_hit": true
     },
@@ -1686,7 +1739,7 @@
       "question": "机房电能使用效率（PUE）的目标值是多少？",
       "category": "single_fact",
       "top1_doc": "34_数据中心与机房运维规范.txt",
-      "top1_score": 0.7064,
+      "top1_score": 0.7057,
       "hit": true,
       "fact_hit": true
     },
@@ -1731,7 +1784,7 @@
       "question": "新开发并通过认证的课程一次性奖励是多少？",
       "category": "single_fact",
       "top1_doc": "07_培训与职级晋升体系.txt",
-      "top1_score": 0.47,
+      "top1_score": 0.4647,
       "hit": true,
       "fact_hit": true
     },
@@ -1740,7 +1793,7 @@
       "question": "学员评分低于多少需要完成课程整改？",
       "category": "single_fact",
       "top1_doc": "35_内部讲师管理办法.txt",
-      "top1_score": 0.6145,
+      "top1_score": 0.6118,
       "hit": true,
       "fact_hit": true
     },
@@ -1758,7 +1811,7 @@
       "question": "移动设备丢失后的上报与远程锁定时限分别是多少？",
       "category": "single_fact",
       "top1_doc": "36_移动设备与BYOD管理规定.txt",
-      "top1_score": 0.6466,
+      "top1_score": 0.6446,
       "hit": true,
       "fact_hit": true
     },
@@ -1767,7 +1820,7 @@
       "question": "移动端登录会话空闲多久需要自动登出？",
       "category": "single_fact",
       "top1_doc": "36_移动设备与BYOD管理规定.txt",
-      "top1_score": 0.6187,
+      "top1_score": 0.618,
       "hit": true,
       "fact_hit": true
     },
@@ -1794,7 +1847,7 @@
       "question": "NPS 计算中推荐者是如何界定的？",
       "category": "single_fact",
       "top1_doc": "37_客户满意度调研与分析规范.txt",
-      "top1_score": 0.546,
+      "top1_score": 0.5467,
       "hit": true,
       "fact_hit": true
     },
@@ -1803,7 +1856,7 @@
       "question": "无效问卷是如何判定的？",
       "category": "single_fact",
       "top1_doc": "37_客户满意度调研与分析规范.txt",
-      "top1_score": 0.5533,
+      "top1_score": 0.5553,
       "hit": true,
       "fact_hit": true
     },
@@ -1812,7 +1865,7 @@
       "question": "销售类合同金额 50 万元以上需要增加谁的审核？",
       "category": "single_fact",
       "top1_doc": "38_合同评审与法务审核流程.txt",
-      "top1_score": 0.6771,
+      "top1_score": 0.675,
       "hit": true,
       "fact_hit": true
     },
@@ -1821,7 +1874,7 @@
       "question": "合同使用标准模板的快速通道审核时限是多久？",
       "category": "single_fact",
       "top1_doc": "38_合同评审与法务审核流程.txt",
-      "top1_score": 0.6192,
+      "top1_score": 0.6194,
       "hit": true,
       "fact_hit": true
     },
@@ -1830,7 +1883,7 @@
       "question": "销售类合同客户首付款比例的最低要求是多少？",
       "category": "single_fact",
       "top1_doc": "38_合同评审与法务审核流程.txt",
-      "top1_score": 0.6134,
+      "top1_score": 0.6143,
       "hit": true,
       "fact_hit": true
     },
@@ -1839,7 +1892,7 @@
       "question": "客户逾期付款超过多久需要发送催款函？",
       "category": "single_fact",
       "top1_doc": "38_合同评审与法务审核流程.txt",
-      "top1_score": 0.5483,
+      "top1_score": 0.5518,
       "hit": true,
       "fact_hit": true
     },
@@ -1848,7 +1901,7 @@
       "question": "合同原件需要保管多久？",
       "category": "single_fact",
       "top1_doc": "38_合同评审与法务审核流程.txt",
-      "top1_score": 0.6122,
+      "top1_score": 0.6124,
       "hit": true,
       "fact_hit": true
     },
@@ -1857,7 +1910,7 @@
       "question": "合作方使用公司商标的授权期限最长是多久？",
       "category": "single_fact",
       "top1_doc": "39_品牌与市场活动管理规范.txt",
-      "top1_score": 0.5246,
+      "top1_score": 0.5271,
       "hit": true,
       "fact_hit": true
     },
@@ -1875,7 +1928,7 @@
       "question": "单场市场活动预算的审批权限如何划分？",
       "category": "single_fact",
       "top1_doc": "39_品牌与市场活动管理规范.txt",
-      "top1_score": 0.6024,
+      "top1_score": 0.5996,
       "hit": true,
       "fact_hit": true
     },
@@ -1884,7 +1937,7 @@
       "question": "市场活动产生的线索需要在多久内录入系统？",
       "category": "single_fact",
       "top1_doc": "39_品牌与市场活动管理规范.txt",
-      "top1_score": 0.7484,
+      "top1_score": 0.7466,
       "hit": true,
       "fact_hit": true
     },
@@ -1893,7 +1946,7 @@
       "question": "预算周期的时间范围是什么？",
       "category": "single_fact",
       "top1_doc": "40_全面预算与成本控制制度.txt",
-      "top1_score": 0.5616,
+      "top1_score": 0.5603,
       "hit": true,
       "fact_hit": true
     },
@@ -1911,7 +1964,7 @@
       "question": "年度预算调整的申请窗口是什么时间？",
       "category": "single_fact",
       "top1_doc": "40_全面预算与成本控制制度.txt",
-      "top1_score": 0.6325,
+      "top1_score": 0.6271,
       "hit": true,
       "fact_hit": true
     },
@@ -1920,7 +1973,7 @@
       "question": "预算执行率超过多少需要提交超支说明？",
       "category": "single_fact",
       "top1_doc": "40_全面预算与成本控制制度.txt",
-      "top1_score": 0.6567,
+      "top1_score": 0.6559,
       "hit": true,
       "fact_hit": true
     },
@@ -1929,7 +1982,7 @@
       "question": "预算结余可以按多少比例计入次年机动额度？",
       "category": "single_fact",
       "top1_doc": "40_全面预算与成本控制制度.txt",
-      "top1_score": 0.5219,
+      "top1_score": 0.5206,
       "hit": true,
       "fact_hit": true
     },
@@ -1938,7 +1991,7 @@
       "question": "年度全面审计覆盖哪几个重点领域？",
       "category": "single_fact",
       "top1_doc": "41_内部审计与风险管理规范.txt",
-      "top1_score": 0.5302,
+      "top1_score": 0.5287,
       "hit": true,
       "fact_hit": true
     },
@@ -1947,7 +2000,7 @@
       "question": "审计通知书需要在立项后多久内发出？",
       "category": "single_fact",
       "top1_doc": "41_内部审计与风险管理规范.txt",
-      "top1_score": 0.6321,
+      "top1_score": 0.6318,
       "hit": true,
       "fact_hit": true
     },
@@ -1956,7 +2009,7 @@
       "question": "重大问题的整改期限要求是多久？",
       "category": "single_fact",
       "top1_doc": "41_内部审计与风险管理规范.txt",
-      "top1_score": 0.5927,
+      "top1_score": 0.5871,
       "hit": true,
       "fact_hit": true
     },
@@ -1965,7 +2018,7 @@
       "question": "公司风险清单多久更新一次？",
       "category": "single_fact",
       "top1_doc": "41_内部审计与风险管理规范.txt",
-      "top1_score": 0.7097,
+      "top1_score": 0.7065,
       "hit": true,
       "fact_hit": true
     },
@@ -1974,7 +2027,7 @@
       "question": "重大问题需要在多久内上报审计委员会？",
       "category": "single_fact",
       "top1_doc": "41_内部审计与风险管理规范.txt",
-      "top1_score": 0.6708,
+      "top1_score": 0.6672,
       "hit": true,
       "fact_hit": true
     },
@@ -1983,7 +2036,7 @@
       "question": "员工每年可免费使用几次一对一面询？",
       "category": "single_fact",
       "top1_doc": "42_员工关怀与EAP支持计划.txt",
-      "top1_score": 0.5975,
+      "top1_score": 0.588,
       "hit": true,
       "fact_hit": true
     },
@@ -1992,7 +2045,7 @@
       "question": "员工因重大疾病住院可申请多少关怀金？",
       "category": "single_fact",
       "top1_doc": "42_员工关怀与EAP支持计划.txt",
-      "top1_score": 0.6937,
+      "top1_score": 0.6904,
       "hit": true,
       "fact_hit": true
     },
@@ -2001,7 +2054,7 @@
       "question": "直系亲属去世时的慰问金与带薪关怀假标准是什么？",
       "category": "single_fact",
       "top1_doc": "42_员工关怀与EAP支持计划.txt",
-      "top1_score": 0.5833,
+      "top1_score": 0.5822,
       "hit": true,
       "fact_hit": true
     },
@@ -2010,7 +2063,7 @@
       "question": "员工俱乐部的年度经费上限是多少？",
       "category": "single_fact",
       "top1_doc": "42_员工关怀与EAP支持计划.txt",
-      "top1_score": 0.5594,
+      "top1_score": 0.562,
       "hit": true,
       "fact_hit": true
     },
@@ -2019,7 +2072,7 @@
       "question": "手机号字段的脱敏规则是什么？",
       "category": "single_fact",
       "top1_doc": "43_数据脱敏与测试数据管理规范.txt",
-      "top1_score": 0.5976,
+      "top1_score": 0.5964,
       "hit": true,
       "fact_hit": true
     },
@@ -2028,7 +2081,7 @@
       "question": "证件号码的脱敏规则是什么？",
       "category": "single_fact",
       "top1_doc": "43_数据脱敏与测试数据管理规范.txt",
-      "top1_score": 0.6419,
+      "top1_score": 0.6417,
       "hit": true,
       "fact_hit": true
     },
@@ -2037,7 +2090,7 @@
       "question": "测试数据集的默认有效期是多久？",
       "category": "single_fact",
       "top1_doc": "43_数据脱敏与测试数据管理规范.txt",
-      "top1_score": 0.5771,
+      "top1_score": 0.5775,
       "hit": true,
       "fact_hit": true
     },
@@ -2046,7 +2099,7 @@
       "question": "脱敏规则多久评估一次？",
       "category": "single_fact",
       "top1_doc": "43_数据脱敏与测试数据管理规范.txt",
-      "top1_score": 0.6619,
+      "top1_score": 0.6644,
       "hit": true,
       "fact_hit": true
     },
@@ -2055,7 +2108,7 @@
       "question": "系统的溯源信息包含哪些内容？",
       "category": "single_fact",
       "top1_doc": "复现文档.txt",
-      "top1_score": 0.4597,
+      "top1_score": 0.4603,
       "hit": true,
       "fact_hit": true
     },
@@ -2064,7 +2117,7 @@
       "question": "非工作时段值班响应时限与生产变更窗口分别是什么？",
       "category": "cross_doc",
       "top1_doc": "03_IT服务支持与SLA.txt",
-      "top1_score": 0.6715,
+      "top1_score": 0.6736,
       "hit": true,
       "fact_hit": true
     },
@@ -2073,7 +2126,7 @@
       "question": "出差住宿标准和每次出差的费用报备线分别是多少？",
       "category": "cross_doc",
       "top1_doc": "12_会议与商务费用管理.txt",
-      "top1_score": 0.6255,
+      "top1_score": 0.6251,
       "hit": true,
       "fact_hit": true
     },
@@ -2082,7 +2135,7 @@
       "question": "安全事件的上报时限与事件报告提交时限分别是多久？",
       "category": "cross_doc",
       "top1_doc": "32_信息安全事件响应预案.txt",
-      "top1_score": 0.5342,
+      "top1_score": 0.532,
       "hit": true,
       "fact_hit": false
     },
@@ -2091,7 +2144,7 @@
       "question": "客户满意度回访的五分制阈值与季度调研的口径有什么差异？",
       "category": "cross_doc",
       "top1_doc": "37_客户满意度调研与分析规范.txt",
-      "top1_score": 0.6764,
+      "top1_score": 0.6762,
       "hit": true,
       "fact_hit": false
     },
@@ -2100,7 +2153,7 @@
       "question": "客户数据单次导出的二次确认阈值与脱敏数据集的审批要求分别是什么？",
       "category": "cross_doc",
       "top1_doc": "19_客户数据保护与隐私合规细则.txt",
-      "top1_score": 0.5955,
+      "top1_score": 0.5956,
       "hit": true,
       "fact_hit": true
     },
@@ -2118,7 +2171,7 @@
       "question": "供应商综合得分低于观察名单阈值后的处理规则是什么？",
       "category": "cross_doc",
       "top1_doc": "31_供应商准入与年度评估细则.txt",
-      "top1_score": 0.6563,
+      "top1_score": 0.66,
       "hit": true,
       "fact_hit": true
     },
@@ -2127,7 +2180,7 @@
       "question": "星海科技现任 CEO 的姓名和邮箱是什么？",
       "category": "no_answer",
       "top1_doc": "11_产品常见问题FAQ.txt",
-      "top1_score": 0.5765,
+      "top1_score": 0.5776,
       "hit": false,
       "fact_hit": null
     },
@@ -2153,8 +2206,8 @@
       "qid": "n004",
       "question": "星海科技在哪些海外国家设有分支机构？",
       "category": "no_answer",
-      "top1_doc": "01_考勤与休假制度.txt",
-      "top1_score": 0.5536,
+      "top1_doc": "16_薪酬结构与福利政策.txt",
+      "top1_score": 0.5482,
       "hit": false,
       "fact_hit": null
     },
@@ -2163,7 +2216,7 @@
       "question": "员工食堂的营业时间是几点到几点？",
       "category": "no_answer",
       "top1_doc": "demo_handbook.txt",
-      "top1_score": 0.4992,
+      "top1_score": 0.4973,
       "hit": false,
       "fact_hit": null
     },
@@ -2172,7 +2225,7 @@
       "question": "公司提供哪些路线的班车服务？",
       "category": "no_answer",
       "top1_doc": "42_员工关怀与EAP支持计划.txt",
-      "top1_score": 0.3968,
+      "top1_score": 0.4008,
       "hit": false,
       "fact_hit": null
     },
@@ -2181,7 +2234,7 @@
       "question": "员工可以带宠物到办公室上班吗？",
       "category": "no_answer",
       "top1_doc": "26_办公室安全与资产管理制度.txt",
-      "top1_score": 0.5079,
+      "top1_score": 0.5113,
       "hit": false,
       "fact_hit": null
     },
@@ -2190,7 +2243,7 @@
       "question": "公司的住房公积金缴纳比例是多少？",
       "category": "no_answer",
       "top1_doc": "16_薪酬结构与福利政策.txt",
-      "top1_score": 0.4481,
+      "top1_score": 0.4501,
       "hit": false,
       "fact_hit": null
     },
@@ -2217,7 +2270,7 @@
       "question": "员工宿舍的房间面积是多少平方米？",
       "category": "no_answer",
       "top1_doc": "demo_handbook.txt",
-      "top1_score": 0.5423,
+      "top1_score": 0.5432,
       "hit": false,
       "fact_hit": null
     },
@@ -2226,7 +2279,7 @@
       "question": "公司的研发中心位于哪个城市？",
       "category": "no_answer",
       "top1_doc": "demo_handbook.txt",
-      "top1_score": 0.3728,
+      "top1_score": 0.3745,
       "hit": false,
       "fact_hit": null
     },
@@ -2235,7 +2288,7 @@
       "question": "星海科技创始人的毕业院校是哪所大学？",
       "category": "no_answer",
       "top1_doc": "05_入职与试用期管理.txt",
-      "top1_score": 0.5494,
+      "top1_score": 0.5432,
       "hit": false,
       "fact_hit": null
     },
@@ -2244,7 +2297,7 @@
       "question": "公司年会的抽奖奖品清单是什么？",
       "category": "no_answer",
       "top1_doc": "42_员工关怀与EAP支持计划.txt",
-      "top1_score": 0.4578,
+      "top1_score": 0.4598,
       "hit": false,
       "fact_hit": null
     },
@@ -2253,7 +2306,7 @@
       "question": "公司为员工提供的工作餐补贴标准是多少？",
       "category": "no_answer",
       "top1_doc": "16_薪酬结构与福利政策.txt",
-      "top1_score": 0.5657,
+      "top1_score": 0.5641,
       "hit": false,
       "fact_hit": null
     },
@@ -2262,7 +2315,7 @@
       "question": "公司对员工的购房无息贷款政策是什么？",
       "category": "no_answer",
       "top1_doc": "42_员工关怀与EAP支持计划.txt",
-      "top1_score": 0.3926,
+      "top1_score": 0.3913,
       "hit": false,
       "fact_hit": null
     }
