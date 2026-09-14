@@ -41,6 +41,7 @@ if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
 from app.ai.llm_factory import get_embedding, get_llm  # noqa: E402
+from app.ai.providers import get_provider_spec  # noqa: E402
 from app.core.config import settings  # noqa: E402
 from evals import dataset as dataset_mod  # noqa: E402
 from evals import harness  # noqa: E402
@@ -95,13 +96,24 @@ def preflight(include_llm: bool = False) -> int:
 
     provider, model = _describe_embedding()
     embedding = get_embedding()
+    mock_dimension = settings.EMBEDDING_DIMENSION or get_provider_spec(provider).embedding_dimension
     print(f"      Embedding: provider={provider}  model={model}  mock={embedding.is_mock}")
     if embedding.is_mock:
         print("      · 未配置有效 Key，Embedding 运行在 Mock 模式，跳过联网探测")
+        print(f"      · Mock 占位向量维度 = {mock_dimension}"
+              f"（EMBEDDING_DIMENSION={'已设置' if settings.EMBEDDING_DIMENSION else '未设置，取 provider 默认'}）")
     else:
         try:
             vector = embedding.embed_query("预检")
-            print(f"      ✓ Embedding 调用成功（维度 {len(vector)}）")
+            real_dimension = len(vector)
+            print(f"      ✓ Embedding 调用成功（维度 {real_dimension}）")
+            # Mock 维度取不到真实值，只能靠配置标注；若与实际不符，
+            # 「无 Key 建的索引」与「有 Key 查的索引」会维度冲突。
+            if real_dimension != mock_dimension:
+                print(f"      ⚠ Mock 占位维度（{mock_dimension}）与真实模型维度"
+                      f"（{real_dimension}）不一致")
+                print(f"        请在 .env 设 EMBEDDING_DIMENSION={real_dimension}，"
+                      f"否则去掉 Key 跑 Mock 时会报维度不匹配")
         except Exception as exc:  # noqa: BLE001 - 预检要把失败转成提示，而非中断
             ok = False
             print(f"      ✗ Embedding 调用失败 —— {_brief(exc)}")

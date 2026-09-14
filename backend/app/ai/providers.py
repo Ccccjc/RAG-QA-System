@@ -40,9 +40,15 @@ class ProviderSpec:
     Attributes:
         key: 供应商唯一标识（配置中的 LLM_PROVIDER / EMBEDDING_PROVIDER 取值）
         display_name: 日志与提示信息中使用的可读名称
-        embedding_dimension: 该厂商 Embedding 模型的参考维度。
-                             仅用于 Mock 模式生成占位向量，以及启动时
-                             校验「模型名与向量维度是否匹配」的提示信息。
+        embedding_dimension: 该 provider **默认 embedding 模型**的维度，
+                             仅作为 Mock 模式占位向量的缺省值。
+                             可用 ``EMBEDDING_DIMENSION`` 配置项覆盖。
+                             真实调用时该值不参与——维度由模型自身决定。
+
+                             ⚠️ 维度取决于**模型**而非 provider：同一 provider
+                             换 embedding 模型，维度就可能变。因此换模型时
+                             不仅要改 ``*_EMBEDDING_MODEL``，还要保证 Mock 用的
+                             这个值与之一致，否则两种模式建的索引互不兼容。
     """
 
     key: str
@@ -60,6 +66,8 @@ PROVIDERS: dict[str, ProviderSpec] = {
         key="qwen",
         display_name="阿里云百炼·通义千问",
         embedding_dimension=1536,   # text-embedding-v2 默认维度
+                                    # （注意 text-embedding-v4 是 1024，
+                                    #   换模型时用 EMBEDDING_DIMENSION 覆盖）
     ),
 }
 

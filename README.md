@@ -73,7 +73,7 @@
 │   │       └── context.py       # 上下文预算工具
 │   ├── evals/                   # 检索效果评估框架（语料 / 题集 / 指标 / 报告）
 │   ├── scripts/                 # 运维脚本（Chroma 旧库迁移：--status / --rebuild）
-│   ├── tests/                   # pytest（237 个用例 / 12 个文件）
+│   ├── tests/                   # pytest（241 个用例 / 12 个文件）
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/                    # Streamlit 前端
@@ -251,6 +251,12 @@ DATABASE_TYPE=sqlite
 # 模型供应商：zhipu 或 qwen
 LLM_PROVIDER=zhipu
 ZHIPU_API_KEY=your_api_key
+# Mock 占位向量维度；留空则取该 provider 的默认值（qwen 1536 / zhipu 1024）
+# ⚠️ 维度由「模型」决定而非「provider」：同一 provider 换 embedding 模型维度
+#    就可能变（qwen 下 text-embedding-v2 = 1536，text-embedding-v4 = 1024）。
+#    换模型时要把这里改成实际维度，否则「无 Key 建的索引」与「有 Key 查的索引」
+#    维度不匹配。`--preflight` 会替你比对并告警。
+EMBEDDING_DIMENSION=
 
 # RAG
 CHUNK_SIZE=500            # 文本切分大小
@@ -277,7 +283,8 @@ pytest
 测试覆盖：API 集成、文档上传回归（文件名一致 / 孤儿向量补偿 / 归属元数据）、
 Embedding 缓存（fail-open / 熔断自愈）、检索数值链路（归一化 / 余弦换算）、
 重排层（顺序 / 降级 / 阈值不漂移）、Agent 原生工具调用与文本协议回退、
-以及 P0/P1/P2 修复回归（SSE 帧 / MMR / 文档范围 / 记忆压缩 / 计算器安全 /
+Mock 向量（确定性 / 可比较 / 占位维度解析）、以及 P0/P1/P2 修复回归
+（SSE 帧 / MMR / 文档范围 / 记忆压缩 / 计算器安全 /
 启动安全自检 / 上下文预算 / 用户隔离 / 向量层过滤 / 补列迁移）。
 
 ## 效果评估（evals）
@@ -338,6 +345,14 @@ python -m evals.run_eval --corpus-dir DIR  # 换成自己的语料
 - 向量库与 Embedding 实现绑定：切换 `LLM_PROVIDER` / Embedding 模型，
   或更换 Mock Embedding 实现后，向量空间不同，需重建索引
   （删除 `vector_db/` 或重新上传文档）。
+- **Mock 与真实模式共用一套索引，因此维度必须对齐**：Mock 不调外部接口、
+  拿不到真实维度，只能用 `EMBEDDING_DIMENSION`（缺省取 provider 默认值）占位。
+  它与所配模型不一致时，切掉 Key 跑 Mock 会报
+  `Collection expecting embedding with dimension of X, got Y`。
+  `python -m evals.run_eval --preflight` 会把两者比一遍，不一致就直接告警。
+- **换 Embedding 模型后阈值需要重新标定**：`MIN_SIMILARITY_THRESHOLD` 是
+  作用在余弦相似度上的，而不同模型的分数分布不同（旧值不迁移）。用
+  `python -m evals.run_eval` 的阈值扫描曲线重新选，别沿用换模型前的数字。
 
 ## License
 

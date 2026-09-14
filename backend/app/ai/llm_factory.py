@@ -110,7 +110,12 @@ class LLMFactory:
             api_key=resolved_key,
             base_url=resolved_url,
             model=resolved_model,
-            dimension=spec.embedding_dimension,
+            # 该维度**只用于 Mock 模式的占位向量**：真实调用时维度由模型自身
+            # 决定（text-embedding-v2 = 1536，text-embedding-v4 = 1024，同一
+            # provider 换模型维度就会变），而 Mock 不调外部接口、拿不到真实维度，
+            # 只能用常量占位。所以要允许用 EMBEDDING_DIMENSION 覆盖 provider
+            # 默认值——否则「无 Key 建的索引」与「有 Key 查的索引」维度不一致。
+            dimension=settings.EMBEDDING_DIMENSION or spec.embedding_dimension,
         )
 
         if not use_cache:

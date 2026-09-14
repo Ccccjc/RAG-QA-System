@@ -195,6 +195,18 @@ class Settings(BaseSettings):
     LLM_PROVIDER: str = "zhipu"
     # Embedding 供应商；留空表示跟随 LLM_PROVIDER
     EMBEDDING_PROVIDER: Optional[str] = None
+    # Mock 模式占位向量的维度；留空表示沿用该 provider 的默认维度
+    # （见 providers.py 的 PROVIDERS，qwen 1536 / zhipu 1024）。
+    #
+    # 为什么需要它：**真实向量维度由「模型」决定，而不是由「provider」决定**。
+    # 同一个 provider 换一个 embedding 模型，维度就可能变（例如 qwen 下
+    # text-embedding-v2 = 1536 而 text-embedding-v4 = 1024）。而 Mock 模式不调
+    # 外部接口、拿不到真实维度，只能用这个常量占位。若它与实际模型不一致，
+    # 就会出现「无 Key 时建的索引」与「有 Key 时查的索引」维度不匹配：
+    #   InvalidArgumentError: Collection expecting embedding with dimension of
+    #   X, got Y
+    # 所以换 embedding 模型时，这里要跟着改（另外真实模式换模型必须重建索引）。
+    EMBEDDING_DIMENSION: Optional[int] = None
 
     # ---- 智谱 AI（OpenAI 兼容端点）----
     ZHIPU_API_KEY: Optional[str] = None

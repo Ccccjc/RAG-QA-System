@@ -21,8 +21,13 @@ from app.ai.embeddings.openai_compatible import (
     OpenAICompatibleEmbedding,
     _tokenize,
 )
+from app.ai.llm_factory import LLMFactory
+from app.ai.providers import get_provider_spec
 from app.core.config import settings
 from app.services.chat_service import ChatService
+
+# 被 _is_valid_key 判定为占位符的假 Key：用它构造「Mock 模式」而不触网
+_PLACEHOLDER_KEY = "your_api_key"
 
 
 class _FakeDelegate(OpenAICompatibleEmbedding):
@@ -185,3 +190,79 @@ class TestThresholdSwitching:
         )
 
         assert service._select_contexts([chunk], None) == [chunk]
+
+
+# --------------------------------------------------------------------------- #
+# Mock 占位向量的维度：必须能跟随实际模型
+# --------------------------------------------------------------------------- #
+class TestMockDimensionResolution:
+    """
+    Mock 的占位向量维度不参与真实调用（真实维度由「模型」决定），但它
+    **必须与所配模型一致**：否则「无 Key 时建的索引」与「有 Key 时查的索引」
+    维度不匹配，一开关 Key 就报
+    ``InvalidArgumentError: Collection expecting embedding with dimension of
+    X, got Y``。
+
+    陷阱在于维度取决于**模型**而不是 provider —— 同一个 qwen 下
+    ``text-embedding-v2`` 是 1536 维、``text-embedding-v4`` 是 1024 维。
+    因此需要 ``EMBEDDING_DIMENSION`` 能覆盖 provider 的默认值。
+    """
+
+    @staticmethod
+    def _mock_embedding(provider: str):
+        """构造一个 Mock 模式的 Embedding（不触网、不连 Redis）"""
+        emb = LLMFactory.create_embedding(
+            provider=provider,
+            api_key=_PLACEHOLDER_KEY,
+            model="m",
+            use_cache=False,
+        )
+        assert emb.is_mock is True, "占位符 Key 必须落到 Mock 模式"
+        return emb
+
+    def test_falls_back_to_provider_default_when_unset(self, monkeypatch):
+        monkeypatch.setattr(settings, "EMBEDDING_DIMENSION", None)
+
+        for provider in ("qwen", "zhipu"):
+            expected = get_provider_spec(provider).embedding_dimension
+            vector = self._mock_embedding(provider).embed_query("维度探测")
+
+            assert len(vector) == expected
+
+    def test_explicit_dimension_overrides_provider_default(self, monkeypatch):
+        """核心回归：换 embedding 模型后必须能把 Mock 维度掰到实际模型的维度"""
+        for provider in ("qwen", "zhipu"):
+            default = get_provider_spec(provider).embedding_dimension
+            overridden = default + 1          # 一定不同于默认值
+
+            monkeypatch.setattr(settings, "EMBEDDING_DIMENSION", overridden)
+            vector = self._mock_embedding(provider).embed_query("维度探测")
+
+            assert len(vector) == overridden
+            assert len(vector) != default
+
+    def test_override_reaches_the_actual_placeholder_vector(self, monkeypatch):
+        """
+        不只是「配置被读到」，而是真的传到了生成占位向量的那一步——
+        否则向量长度不变，入库/查询仍会撞维度错误。
+        """
+        monkeypatch.setattr(settings, "EMBEDDING_DIMENSION", 777)
+
+        vector = self._mock_embedding("qwen").embed_query("任意文本")
+
+        assert len(vector) == 777
+
+    def test_switching_model_changes_placeholder_dimension(self, monkeypatch):
+        """
+        一个 provider 只登记一个默认维度，但真实维度由模型决定：
+        实测 qwen 下 ``text-embedding-v2`` = 1536、``text-embedding-v4`` = 1024。
+        因此覆盖项是「换模型时的必需品」，不是锦上添花。
+        """
+        monkeypatch.setattr(settings, "EMBEDDING_DIMENSION", None)
+        default_vector = self._mock_embedding("qwen").embed_query("同一段文本")
+
+        monkeypatch.setattr(settings, "EMBEDDING_DIMENSION", 1024)   # 换成 v4 一类模型
+        switched_vector = self._mock_embedding("qwen").embed_query("同一段文本")
+
+        assert len(default_vector) != len(switched_vector)
+        assert len(switched_vector) == 1024
