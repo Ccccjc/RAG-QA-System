@@ -22,3 +22,21 @@ backend/vector_db/
 uploads/
 *.log
 .DS_Store
+
+# ========== 本地备份快照（体积大、含业务数据，严禁入库）==========
+# 迁移/重构产生的本地快照：vector_db.bak-<时间戳>/、data.bak-<时间戳>/
+*.bak
+*.bak-*/
+_legacy_app-*/
+requirements.legacy-*.txt
+
+# ========== 测试缓存 ==========
+.pytest_cache/
+
+# ========== 编辑器 / 工具目录（本地个人配置，与项目无关）==========
+.claude/
+.workbuddy/
+.idea/
+.vscode/
+*.swp
+
