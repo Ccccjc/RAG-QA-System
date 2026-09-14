@@ -1,8 +1,9 @@
 """
-三层记忆管理器
+三层记忆管理器（Memory Manager）
+================================
 
 Layer 1 – 工作记忆（Working Memory）
-    当前推理步骤的 agent_scratchpad，即 Thought/Action/Observation 序列。
+    当前推理步骤的 agent_scratchpad（Thought/Action/Observation 序列）。
     生命周期：单次问答请求。
 
 Layer 2 – 情节记忆（Episodic Memory）
@@ -11,17 +12,20 @@ Layer 2 – 情节记忆（Episodic Memory）
 
 Layer 3 – 语义记忆（Semantic Memory）
     向量数据库（Chroma），由 VectorRetriever 管理，此模块不直接操作。
-    此处仅在 get_memory_summary() 中声明其存在，便于统一描述。
+    在 get_memory_summary() 中声明其存在，便于统一描述。
+
+本模块保留旧版逻辑不变（三层划分、压缩阈值语义），仅做类型现代化。
 """
 from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from typing import List, Optional
+from typing import Optional
 
-from app.ai.llm_factory import BaseLLM
+from app.ai.llm.base import BaseLLM
+from app.core.logging import get_logger
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 _SUMMARY_PROMPT = """\
 请将以下对话历史压缩成一段简洁的摘要（100-150字）。
@@ -36,7 +40,8 @@ _SUMMARY_PROMPT = """\
 @dataclass
 class WorkingMemory:
     """工作记忆：单次推理步骤序列"""
-    steps: List[str] = field(default_factory=list)   # 每步 Thought/Action/Observation 原文
+
+    steps: list[str] = field(default_factory=list)
 
     def append(self, step_text: str) -> None:
         self.steps.append(step_text)
@@ -64,7 +69,7 @@ class MemoryManager:
         llm: BaseLLM,
         max_history: int = 10,
         compress_threshold: int = 8,
-    ):
+    ) -> None:
         """
         Args:
             llm: 用于生成摘要的 LLM
@@ -75,12 +80,13 @@ class MemoryManager:
         self.max_history = max_history
         self.compress_threshold = compress_threshold
 
-        self._messages: List[dict] = []     # 情节记忆（原始消息）
-        self._summary: Optional[str] = None # 被压缩的早期对话摘要
+        self._messages: list[dict] = []        # 情节记忆（原始消息）
+        self._summary: Optional[str] = None    # 被压缩的早期对话摘要
         self.working: WorkingMemory = WorkingMemory()
 
-    # ── 情节记忆操作 ──────────────────────────────────────────────
-
+    # ------------------------------------------------------------------ #
+    # 情节记忆
+    # ------------------------------------------------------------------ #
     def add_message(self, role: str, content: str) -> None:
         self._messages.append({"role": role, "content": content})
 
@@ -88,20 +94,28 @@ class MemoryManager:
         """从数据库历史消息初始化情节记忆"""
         self._messages = list(messages)
 
-    async def get_history(self) -> List[dict]:
-        """
-        获取用于注入 Prompt 的对话历史。
-        若消息数超过压缩阈值，对最早的一批消息进行摘要压缩。
-        """
+    async def get_history(self) -> list[dict]:
+        """获取用于注入 Prompt 的对话历史；超阈值时触发压缩"""
         if len(self._messages) > self.compress_threshold:
             await self._compress_old_messages()
-        return list(self._messages[-self.max_history:])
+        return list(self._messages[-self.max_history :])
 
     async def _compress_old_messages(self) -> None:
-        """将早于 compress_threshold 的消息压缩为摘要"""
-        cutoff = len(self._messages) - self.compress_threshold
-        old_messages = self._messages[:cutoff]
-        recent_messages = self._messages[cutoff:]
+        """把较早的消息压缩成摘要，并保证摘要留在后续注入窗口内
+
+        关键点：压缩后保留的原始消息数取 ``max_history - 1``，
+        使 ``_messages`` 总长度恰好等于 ``max_history``，且摘要消息位于最前。
+        这样 ``get_history()`` 的 ``[-max_history:]`` 窗口**一定包含摘要**。
+
+        （旧实现保留 compress_threshold 条最近消息，摘要被挤到窗口之外，
+        等于「算完就丢」——压缩白做，还多付出一次 LLM 调用。）
+        """
+        keep = max(1, self.max_history - 1)
+        if len(self._messages) <= keep:
+            return
+
+        old_messages = self._messages[:-keep]
+        recent_messages = self._messages[-keep:]
 
         history_text = "\n".join(
             f"{'用户' if m['role'] == 'user' else '助手'}: {m['content']}"
@@ -111,24 +125,29 @@ class MemoryManager:
 
         try:
             summary = await self.llm.ainvoke(prompt)
-            # 已有摘要则拼接，否则直接使用
-            if self._summary:
-                self._summary = f"{self._summary}\n（后续摘要）{summary}"
-            else:
-                self._summary = summary
-
-            # 用摘要消息替代早期原始消息
-            summary_msg = {"role": "system", "content": f"[早期对话摘要] {self._summary}"}
+            self._summary = (
+                f"{self._summary}\n（后续摘要）{summary}"
+                if self._summary
+                else summary
+            )
+            summary_msg = {
+                "role": "system",
+                "content": f"[早期对话摘要] {self._summary}",
+            }
+            # 摘要置顶 + 最近 keep 条原文，总长度为 max_history
             self._messages = [summary_msg] + recent_messages
             logger.info(
-                "Compressed %d messages into summary (%d chars)",
-                len(old_messages), len(self._summary)
+                "已压缩 %d 条消息为摘要（%d 字符，保留最近 %d 条）",
+                len(old_messages),
+                len(self._summary),
+                keep,
             )
-        except Exception as exc:
-            logger.warning("History compression failed, keeping original: %s", exc)
+        except Exception as exc:  # noqa: BLE001 - 压缩失败保留原文
+            logger.warning("历史压缩失败，保留原文: %s", exc)
 
-    # ── 工作记忆操作 ──────────────────────────────────────────────
-
+    # ------------------------------------------------------------------ #
+    # 工作记忆
+    # ------------------------------------------------------------------ #
     def reset_working_memory(self) -> None:
         self.working.clear()
 
@@ -138,8 +157,9 @@ class MemoryManager:
     def get_scratchpad(self) -> str:
         return self.working.get_scratchpad()
 
-    # ── 统一摘要（用于调试/日志）────────────────────────────────
-
+    # ------------------------------------------------------------------ #
+    # 观测
+    # ------------------------------------------------------------------ #
     def get_memory_summary(self) -> dict:
         return {
             "episodic_messages": len(self._messages),

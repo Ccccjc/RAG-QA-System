@@ -1,13 +1,25 @@
 """
-意图分类器
+意图分类器（Intent Classifier）
+==============================
 
-在 Agent 开始推理之前，先判断用户意图，将请求路由到不同处理路径：
+在 Agent 开始推理前先判断用户意图，把请求路由到不同处理路径：
   - knowledge_query : 需要查知识库
   - chitchat        : 闲聊，直接回答无需检索
   - out_of_scope    : 超出系统范围，礼貌拒绝
   - need_clarify    : 问题模糊，需要追问
 
-分类结果会影响 ReActAgent 的初始 Prompt 和后续行为。
+分类结果决定 ReActAgent 是否进入推理循环。
+
+解析策略
+--------
+- 用 LLM 做零样本分类，Prompt 要求「只返回 JSON」
+- 解析时宽松提取第一个 `{...}` 块（模型偶尔会在 JSON 前后附带解释文字）
+- 任意调用/解析失败都回退到 knowledge_query（保守：宁肯多检索一次，
+  也不因分类失败而中断服务）
+
+说明：当前**未**使用 OpenAI 的 `response_format={"type": "json_object"}`，
+因为 `BaseLLM` 协议的 `ainvoke(prompt)` 没有暴露该参数。若要做严格 JSON
+输出，需先扩展协议与各厂商实现，而不是只改注释。
 """
 from __future__ import annotations
 
@@ -18,9 +30,10 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
 
-from app.ai.llm_factory import BaseLLM
+from app.ai.llm.base import BaseLLM
+from app.core.logging import get_logger
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class IntentType(str, Enum):
@@ -33,9 +46,9 @@ class IntentType(str, Enum):
 @dataclass
 class IntentResult:
     intent: IntentType
-    confidence: float        # 0.0 ~ 1.0
+    confidence: float                        # 0.0 ~ 1.0
     reason: str
-    suggested_reply: Optional[str] = None   # 非 knowledge_query 时直接给出回复建议
+    suggested_reply: Optional[str] = None    # 非 knowledge_query 时给出回复建议
 
 
 _INTENT_PROMPT = """\
@@ -61,14 +74,16 @@ class IntentClassifier:
     """
     意图分类器
 
-    使用 LLM 进行零样本（zero-shot）意图分类。
-    当 LLM 解析失败时，回退到 knowledge_query（保守策略）。
+    使用 LLM 零样本分类；解析失败时回退到 knowledge_query（保守策略），
+    保证「宁肯多检索一次，也不因分类失败而中断服务」。
     """
 
-    def __init__(self, llm: BaseLLM):
+    def __init__(self, llm: BaseLLM) -> None:
         self.llm = llm
 
-    async def classify(self, question: str, history: list[dict] | None = None) -> IntentResult:
+    async def classify(
+        self, question: str, history: Optional[list[dict]] = None
+    ) -> IntentResult:
         """
         分类用户意图
 
@@ -85,16 +100,19 @@ class IntentClassifier:
         try:
             raw = await self.llm.ainvoke(prompt)
             return self._parse(raw)
-        except Exception as exc:
-            logger.warning("Intent classification failed, defaulting to knowledge_query: %s", exc)
+        except Exception as exc:  # noqa: BLE001 - 分类失败不影响主流程
+            logger.warning(
+                "意图分类失败，回退到 knowledge_query: %s", exc
+            )
             return IntentResult(
                 intent=IntentType.KNOWLEDGE_QUERY,
                 confidence=0.5,
                 reason="分类失败，默认使用知识库查询",
             )
 
-    # ── 内部方法 ─────────────────────────────────────────────────
-
+    # ------------------------------------------------------------------ #
+    # 内部
+    # ------------------------------------------------------------------ #
     @staticmethod
     def _format_history(history: list[dict]) -> str:
         if not history:
@@ -107,8 +125,7 @@ class IntentClassifier:
 
     @staticmethod
     def _parse(raw: str) -> IntentResult:
-        """从 LLM 输出中解析 JSON"""
-        # 尝试提取第一个 {...} 块（LLM 有时会在 JSON 前后加说明文字）
+        """从 LLM 输出解析 JSON（宽松提取第一个 {...} 块）"""
         match = re.search(r"\{.*?\}", raw, re.DOTALL)
         if not match:
             raise ValueError(f"No JSON found in: {raw[:200]}")
