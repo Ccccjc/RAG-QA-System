@@ -1,7 +1,5 @@
 """
-核心配置模块
-"""
-from app.core.config import settings
-from app.core.exceptions import RAGException, DocumentNotFoundException
+应用核心层（Core Layer）
 
-__all__ = ["settings", "RAGException", "DocumentNotFoundException"]
+提供配置、日志、异常、安全、缓存等横切关注点能力。
+"""
