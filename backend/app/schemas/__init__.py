@@ -1,12 +1,53 @@
 """
 Pydantic Schema 模块
+====================
+
+API 请求/响应的数据模型。
 """
-from app.schemas.document import DocumentCreate, DocumentResponse, DocumentListResponse
-from app.schemas.chat import ChatRequest, ChatResponse, Source, SessionCreate, SessionResponse
-from app.schemas.common import BaseResponse, PaginatedResponse
+from app.schemas.agent import (
+    AgentQueryRequest,
+    AgentQueryResponse,
+    AgentStepSchema,
+)
+from app.schemas.chat import (
+    ChatHistoryResponse,
+    ChatRequest,
+    ChatResponse,
+    MessageResponse,
+    SessionCreate,
+    SessionResponse,
+    Source,
+)
+from app.schemas.common import BaseResponse, DataResponse, ErrorResponse, PaginatedResponse
+from app.schemas.document import (
+    DocumentChunk,
+    DocumentCreate,
+    DocumentListResponse,
+    DocumentResponse,
+)
+from app.schemas.user import TokenResponse, UserLogin, UserOut, UserRegister
 
 __all__ = [
-    "DocumentCreate", "DocumentResponse", "DocumentListResponse",
-    "ChatRequest", "ChatResponse", "Source", "SessionCreate", "SessionResponse",
-    "BaseResponse", "PaginatedResponse"
+    "BaseResponse",
+    "DataResponse",
+    "PaginatedResponse",
+    "ErrorResponse",
+    "DocumentCreate",
+    "DocumentResponse",
+    "DocumentListResponse",
+    "DocumentChunk",
+    "ChatRequest",
+    "ChatResponse",
+    "Source",
+    "SessionCreate",
+    "SessionResponse",
+    "MessageResponse",
+    "ChatHistoryResponse",
+    "AgentQueryRequest",
+    "AgentQueryResponse",
+    "AgentStepSchema",
+    "UserRegister",
+    "UserLogin",
+    "UserOut",
+    "TokenResponse",
 ]
