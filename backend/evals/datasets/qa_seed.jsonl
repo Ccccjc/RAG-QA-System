@@ -5,82 +5,264 @@
 #
 # 维护约定：
 #   1. relevant_docs 必须与 evals/corpus/ 下的文件名完全一致
-#   2. expected_facts 必须是语料里**逐字存在**的片段（不是改写）
+#   2. expected_facts 必须是语料里**逐字存在**的片段（不是改写），
+#      且要足够长到在全语料内唯一 —— 只写「500 元」这种短串会撞上
+#      其他文档里的「1500 元」，校验器会告警且召回会被低估
 #   3. 语料里本就没有答案的问题，标 expected_no_answer=true，用来衡量拒答准确率
-#   4. 改完题集先跑 `python -m evals.run_eval --validate-only`
+#   4. fact_mode=all 表示该题涉及的事实必须全部命中（跨文档题常用）
+#   5. 改完题集先跑 `python -m evals.run_eval --validate-only`
 #
 # --- 员工手册：差旅与年假 ---
-{"qid":"q001","question":"一线城市出差的住宿报销标准是多少？","relevant_docs":["demo_handbook.txt"],"expected_facts":["500 元"],"category":"single_fact","note":"员工手册 一、差旅报销标准"}
-{"qid":"q002","question":"出差结束后多久内必须提交报销申请？","relevant_docs":["demo_handbook.txt"],"expected_facts":["15 个工作日内提交"],"category":"single_fact"}
-{"qid":"q003","question":"出差期间因公产生的餐费按什么标准报销？","relevant_docs":["demo_handbook.txt"],"expected_facts":["每天 120 元"],"category":"single_fact"}
-{"qid":"q004","question":"年假最多可以结转多少天到次年？","relevant_docs":["demo_handbook.txt"],"expected_facts":["结转 5 天至次年 3 月 31 日"],"category":"single_fact"}
+{"qid":"q001","question":"一线城市出差的住宿报销标准是多少？","relevant_docs":["demo_handbook.txt"],"expected_facts":["一线城市住宿标准为每晚上限 500 元"],"category":"single_fact","note":"员工手册 一、差旅报销标准"}
+{"qid":"q002","question":"出差结束后多久内必须提交报销申请？","relevant_docs":["demo_handbook.txt"],"expected_facts":["报销申请须在出差结束后 15 个工作日内提交"],"category":"single_fact"}
+{"qid":"q003","question":"出差期间因公产生的餐费按什么标准报销？","relevant_docs":["demo_handbook.txt"],"expected_facts":["按每人每天 120 元的标准凭票报销"],"category":"single_fact"}
+{"qid":"q004","question":"年假最多可以结转多少天到次年？","relevant_docs":["demo_handbook.txt"],"expected_facts":["最多可结转 5 天至次年 3 月 31 日"],"category":"single_fact"}
 {"qid":"q005","question":"办公账号密码的最短长度要求是多少？","relevant_docs":["demo_handbook.txt"],"expected_facts":["不得少于 12 位"],"category":"single_fact"}
 {"qid":"q006","question":"密码多长时间需要强制更换一次？","relevant_docs":["demo_handbook.txt"],"expected_facts":["每 90 天强制更换一次"],"category":"single_fact"}
 {"qid":"q007","question":"非工作时段值班工程师需要在多久内响应告警？","relevant_docs":["demo_handbook.txt"],"expected_facts":["15 分钟内响应告警"],"category":"single_fact"}
-{"qid":"q008","question":"一级故障的恢复时限与复盘要求是什么？","relevant_docs":["demo_handbook.txt","03_IT服务支持与SLA.txt"],"expected_facts":["30 分钟内恢复业务"],"category":"cross_doc","note":"两处均有记载，衡量是否召回全部来源"}
+{"qid":"q008","question":"一级故障的恢复时限与复盘要求是什么？","relevant_docs":["demo_handbook.txt","03_IT服务支持与SLA.txt"],"expected_facts":["一级故障（P1）须在 30 分钟内恢复业务"],"category":"cross_doc","note":"两处均有记载，衡量是否召回全部来源"}
 # --- 考勤与休假 ---
 {"qid":"q009","question":"核心工作时段是几点到几点？","relevant_docs":["01_考勤与休假制度.txt"],"expected_facts":["10:30 至 17:00"],"category":"single_fact"}
 {"qid":"q010","question":"事假全年累计上限是多少天？","relevant_docs":["01_考勤与休假制度.txt"],"expected_facts":["全年不超过 10 天"],"category":"single_fact"}
 {"qid":"q011","question":"陪产假有多少天？","relevant_docs":["01_考勤与休假制度.txt"],"expected_facts":["陪产假 15 天"],"category":"single_fact"}
 {"qid":"q012","question":"加班折算的调休需要在多久内使用完？","relevant_docs":["01_考勤与休假制度.txt"],"expected_facts":["3 个月内使用"],"category":"single_fact"}
+{"qid":"q126","question":"忘记打卡每月可以申请补签几次？","relevant_docs":["01_考勤与休假制度.txt"],"expected_facts":["每月可申请补签 3 次"],"category":"single_fact"}
+{"qid":"q127","question":"连续旷工多少天会按严重违反劳动纪律处理？","relevant_docs":["01_考勤与休假制度.txt"],"expected_facts":["连续旷工 3 个自然日"],"category":"single_fact"}
 # --- 信息安全与数据合规 ---
 {"qid":"q013","question":"哪个密级的数据禁止存储在个人设备上？","relevant_docs":["02_信息安全与数据合规规范.txt"],"expected_facts":["机密级数据仅限授权人员在受控终端访问"],"category":"single_fact"}
 {"qid":"q014","question":"员工离职后特权账号需要在多久内停用？","relevant_docs":["02_信息安全与数据合规规范.txt"],"expected_facts":["4 小时内停用"],"category":"single_fact"}
 {"qid":"q015","question":"发现安全事件后需要在多久内上报？","relevant_docs":["02_信息安全与数据合规规范.txt"],"expected_facts":["1 小时内上报安全应急小组"],"category":"single_fact"}
+{"qid":"q128","question":"可移动存储介质接入办公终端有哪些要求？","relevant_docs":["02_信息安全与数据合规规范.txt"],"expected_facts":["须登记编号并启用加密","未登记的介质不得接入办公终端"],"fact_mode":"all","category":"single_fact"}
 # --- IT 服务支持与 SLA ---
 {"qid":"q016","question":"生产环境的变更窗口是什么时间？","relevant_docs":["03_IT服务支持与SLA.txt"],"expected_facts":["每周二、周四 20:00 至 23:00"],"category":"single_fact"}
-{"qid":"q017","question":"笔记本电脑的折旧周期是几年？","relevant_docs":["03_IT服务支持与SLA.txt"],"expected_facts":["折旧周期 4 年"],"category":"single_fact"}
-{"qid":"q018","question":"P2 二级故障要求多久内恢复？","relevant_docs":["03_IT服务支持与SLA.txt"],"expected_facts":["4 小时内恢复"],"category":"single_fact"}
+{"qid":"q017","question":"笔记本电脑的折旧周期是几年？","relevant_docs":["03_IT服务支持与SLA.txt"],"expected_facts":["笔记本电脑折旧周期 4 年"],"category":"single_fact"}
+{"qid":"q018","question":"P2 二级故障要求多久内恢复？","relevant_docs":["03_IT服务支持与SLA.txt"],"expected_facts":["要求 1 小时内响应，4 小时内恢复"],"category":"single_fact"}
 # --- 采购与供应商 ---
-{"qid":"q019","question":"采购金额超过多少需要取得三家供应商报价？","relevant_docs":["04_采购与供应商管理流程.txt"],"expected_facts":["三家及以上供应商报价"],"category":"single_fact"}
-{"qid":"q020","question":"采购预付款的比例上限是多少？","relevant_docs":["04_采购与供应商管理流程.txt"],"expected_facts":["合同总金额的 30%"],"category":"single_fact"}
-{"qid":"q021","question":"供应商综合得分低于多少会被列入观察名单？","relevant_docs":["04_采购与供应商管理流程.txt"],"expected_facts":["低于 70 分"],"category":"single_fact"}
+{"qid":"q019","question":"采购金额超过多少需要取得三家供应商报价？","relevant_docs":["04_采购与供应商管理流程.txt"],"expected_facts":["须取得三家及以上供应商报价"],"category":"single_fact"}
+{"qid":"q020","question":"采购预付款的比例上限是多少？","relevant_docs":["04_采购与供应商管理流程.txt"],"expected_facts":["预付款比例不得超过合同总金额的 30%"],"category":"single_fact"}
+{"qid":"q021","question":"供应商综合得分低于多少会被列入观察名单？","relevant_docs":["04_采购与供应商管理流程.txt"],"expected_facts":["综合得分低于 70 分的供应商列入观察名单"],"category":"single_fact"}
+{"qid":"q129","question":"因技术独有确需单一来源采购时需要谁批准？","relevant_docs":["04_采购与供应商管理流程.txt"],"expected_facts":["须书面说明理由并经分管副总批准"],"category":"single_fact"}
+{"qid":"q130","question":"询价函的有效报价期是怎么要求的？","relevant_docs":["04_采购与供应商管理流程.txt"],"expected_facts":["有效报价期不少于 5 个工作日"],"category":"single_fact"}
 # --- 入职与试用期 ---
 {"qid":"q022","question":"合同期限 3 年以上的员工试用期是多久？","relevant_docs":["05_入职与试用期管理.txt"],"expected_facts":["试用期 6 个月"],"category":"single_fact"}
-{"qid":"q023","question":"六个月试用期的考核在第几个月完成？","relevant_docs":["05_入职与试用期管理.txt"],"expected_facts":["第 5 个月完成考核"],"category":"single_fact"}
-{"qid":"q024","question":"新员工需要在入职多久内完成必修培训？","relevant_docs":["05_入职与试用期管理.txt"],"expected_facts":["7 日内完成入职培训"],"category":"single_fact"}
+{"qid":"q023","question":"六个月试用期的考核在第几个月完成？","relevant_docs":["05_入职与试用期管理.txt"],"expected_facts":["第 5 个月"],"category":"single_fact"}
+{"qid":"q024","question":"新员工需要在入职多久内完成必修培训？","relevant_docs":["05_入职与试用期管理.txt"],"expected_facts":["入职 7 日内完成入职培训"],"category":"single_fact"}
+{"qid":"q131","question":"工牌遗失补办的工本费是多少？","relevant_docs":["05_入职与试用期管理.txt"],"expected_facts":["收取工本费 50 元"],"category":"single_fact"}
 # --- 绩效考核 ---
 {"qid":"q025","question":"绩效等级 A 的分布比例不超过多少？","relevant_docs":["06_绩效考核制度.txt"],"expected_facts":["A 不超过 30%"],"category":"single_fact"}
-{"qid":"q026","question":"连续几次季度考核为 C 会进入绩效改进计划？","relevant_docs":["06_绩效考核制度.txt"],"expected_facts":["连续两次季度考核为 C"],"category":"single_fact"}
-{"qid":"q027","question":"年度调薪窗口是哪个月？","relevant_docs":["06_绩效考核制度.txt"],"expected_facts":["调薪窗口为每年 4 月"],"category":"single_fact"}
+{"qid":"q026","question":"连续几次季度考核为 C 会进入绩效改进计划？","relevant_docs":["06_绩效考核制度.txt"],"expected_facts":["连续两次季度考核为 C 的员工，进入绩效改进计划"],"category":"single_fact"}
+{"qid":"q027","question":"年度调薪窗口是哪个月？","relevant_docs":["06_绩效考核制度.txt","16_薪酬结构与福利政策.txt"],"expected_facts":["年度调薪窗口为每年 4 月"],"category":"cross_doc"}
+{"qid":"q132","question":"年度考核得分的季度权重如何分配？","relevant_docs":["06_绩效考核制度.txt"],"expected_facts":["权重依次为 20%、20%、20% 与 40%"],"category":"single_fact"}
+{"qid":"q133","question":"绩效面谈未完成会有什么后果？","relevant_docs":["06_绩效考核制度.txt"],"expected_facts":["未完成面谈的考核结果不得生效"],"category":"single_fact"}
+{"qid":"q134","question":"考核结果为 D 的员工会受到什么影响？","relevant_docs":["06_绩效考核制度.txt"],"expected_facts":["不参与当年调薪"],"category":"single_fact"}
 # --- 培训与晋升 ---
 {"qid":"q028","question":"晋升评审每年举行几次？","relevant_docs":["07_培训与职级晋升体系.txt"],"expected_facts":["每年 2 次"],"category":"single_fact"}
 {"qid":"q029","question":"员工每年需要完成多少培训学时？","relevant_docs":["07_培训与职级晋升体系.txt"],"expected_facts":["24 学时"],"category":"single_fact"}
-{"qid":"q030","question":"内部讲师交付一门认证课程可以获得多少课酬？","relevant_docs":["07_培训与职级晋升体系.txt"],"expected_facts":["2000 元课酬"],"category":"single_fact"}
+{"qid":"q030","question":"内部讲师交付一门认证课程可以获得多少课酬？","relevant_docs":["07_培训与职级晋升体系.txt","35_内部讲师管理办法.txt"],"expected_facts":["可获得 2000 元课酬"],"category":"cross_doc"}
+{"qid":"q135","question":"必修课考试未通过的补考时限是多久？","relevant_docs":["07_培训与职级晋升体系.txt"],"expected_facts":["可在 15 个工作日内补考一次"],"category":"single_fact"}
+{"qid":"q136","question":"员工参加外部认证考试的费用报销上限是多少？","relevant_docs":["07_培训与职级晋升体系.txt"],"expected_facts":["每年报销不超过 2 项认证费用"],"category":"single_fact"}
 # --- 客户工单与投诉 ---
-{"qid":"q031","question":"重大投诉需要在多久内响应？","relevant_docs":["08_客户工单与投诉处理规范.txt"],"expected_facts":["4 小时内响应"],"category":"single_fact"}
-{"qid":"q032","question":"一般投诉需要在几个工作日内闭环？","relevant_docs":["08_客户工单与投诉处理规范.txt"],"expected_facts":["5 个工作日内闭环"],"category":"single_fact"}
-{"qid":"q033","question":"客户满意度评分低于多少需要启动二次处理？","relevant_docs":["08_客户工单与投诉处理规范.txt"],"expected_facts":["低于 3 分（5 分制）"],"category":"single_fact"}
+{"qid":"q031","question":"重大投诉需要在多久内响应？","relevant_docs":["08_客户工单与投诉处理规范.txt"],"expected_facts":["重大投诉：4 小时内响应"],"category":"single_fact"}
+{"qid":"q032","question":"一般投诉需要在几个工作日内闭环？","relevant_docs":["08_客户工单与投诉处理规范.txt"],"expected_facts":["一般投诉在 5 个工作日内闭环"],"category":"single_fact"}
+{"qid":"q033","question":"客户满意度评分低于多少需要启动二次处理？","relevant_docs":["08_客户工单与投诉处理规范.txt"],"expected_facts":["满意度评分低于 3 分（5 分制）"],"category":"single_fact"}
+{"qid":"q137","question":"工单分为哪几个类别？","relevant_docs":["08_客户工单与投诉处理规范.txt"],"expected_facts":["工单分为咨询、故障、需求与投诉四类"],"category":"single_fact"}
+{"qid":"q138","question":"工单关闭后多久内客户可以申请重新打开？","relevant_docs":["08_客户工单与投诉处理规范.txt"],"expected_facts":["7 个自然日内客户可申请重新打开"],"category":"single_fact"}
 # --- 备份与灾备 ---
 {"qid":"q034","question":"灾备的 RTO 目标是多少？","relevant_docs":["09_数据备份与灾备预案.txt"],"expected_facts":["RTO 不超过 4 小时"],"category":"single_fact"}
 {"qid":"q035","question":"灾备切换演练多久组织一次？","relevant_docs":["09_数据备份与灾备预案.txt"],"expected_facts":["每半年组织一次灾备切换演练"],"category":"single_fact"}
 {"qid":"q036","question":"核心数据库的全量备份多久执行一次？","relevant_docs":["09_数据备份与灾备预案.txt"],"expected_facts":["每日执行一次全量备份"],"category":"single_fact"}
+{"qid":"q139","question":"备份介质的可恢复性验证多久做一次？","relevant_docs":["09_数据备份与灾备预案.txt"],"expected_facts":["每半年做一次可恢复性验证"],"category":"single_fact"}
+{"qid":"q140","question":"单个备份介质的保存期限上限是多久？","relevant_docs":["09_数据备份与灾备预案.txt"],"expected_facts":["保存期限不超过 5 年"],"category":"single_fact"}
 # --- 知识库文档管理 ---
 {"qid":"q037","question":"制度类文档多久需要复核一次？","relevant_docs":["10_知识库文档管理规范.txt"],"expected_facts":["每 12 个月复核一次"],"category":"single_fact"}
-{"qid":"q038","question":"超过有效期未复核的文档检索权重会变成多少？","relevant_docs":["10_知识库文档管理规范.txt"],"expected_facts":["降为正常值的 30%"],"category":"single_fact"}
+{"qid":"q038","question":"超过有效期未复核的文档检索权重会变成多少？","relevant_docs":["10_知识库文档管理规范.txt"],"expected_facts":["检索权重降为正常值的 30%"],"category":"single_fact"}
+{"qid":"q141","question":"文档上传后多久需要完成索引？","relevant_docs":["10_知识库文档管理规范.txt"],"expected_facts":["1 个工作日内完成索引"],"category":"single_fact"}
+{"qid":"q142","question":"文档删除后的保留期是多久？","relevant_docs":["10_知识库文档管理规范.txt"],"expected_facts":["保留 30 个自然日后才可彻底清除"],"category":"single_fact"}
 # --- 产品 FAQ ---
-{"qid":"q039","question":"星海云盘单个文件的上传上限是多少？","relevant_docs":["11_产品常见问题FAQ.txt"],"expected_facts":["5GB"],"category":"single_fact"}
-{"qid":"q040","question":"免费版会议的单场时长限制是多少？","relevant_docs":["11_产品常见问题FAQ.txt"],"expected_facts":["40 分钟"],"category":"single_fact"}
-{"qid":"q041","question":"星海工单开放 API 的默认限流是多少？","relevant_docs":["11_产品常见问题FAQ.txt"],"expected_facts":["100 次/分钟"],"category":"single_fact"}
-{"qid":"q042","question":"团队空间的默认容量是多少？","relevant_docs":["11_产品常见问题FAQ.txt"],"expected_facts":["默认容量 100GB"],"category":"single_fact"}
-{"qid":"q043","question":"电子发票在申请后多久内开具？","relevant_docs":["11_产品常见问题FAQ.txt"],"expected_facts":["3 个工作日内开具"],"category":"single_fact"}
+{"qid":"q039","question":"星海云盘单个文件的上传上限是多少？","relevant_docs":["11_产品常见问题FAQ.txt"],"expected_facts":["单个文件上传上限为 5GB"],"category":"single_fact"}
+{"qid":"q040","question":"免费版会议的单场时长限制是多少？","relevant_docs":["11_产品常见问题FAQ.txt"],"expected_facts":["免费版单场时长限制为 40 分钟"],"category":"single_fact"}
+{"qid":"q041","question":"星海工单开放 API 的默认限流是多少？","relevant_docs":["11_产品常见问题FAQ.txt"],"expected_facts":["默认限流为 100 次/分钟"],"category":"single_fact"}
+{"qid":"q042","question":"团队空间的默认容量是多少？","relevant_docs":["11_产品常见问题FAQ.txt"],"expected_facts":["团队空间默认容量 100GB"],"category":"single_fact"}
+{"qid":"q043","question":"电子发票在申请后多久内开具？","relevant_docs":["11_产品常见问题FAQ.txt"],"expected_facts":["电子发票在申请提交后 3 个工作日内开具"],"category":"single_fact"}
+{"qid":"q143","question":"密码重置链接的有效期是多久？","relevant_docs":["11_产品常见问题FAQ.txt"],"expected_facts":["重置链接有效期为 30 分钟"],"category":"single_fact"}
+{"qid":"q144","question":"单个账号最多可以在几台设备上同时保持登录？","relevant_docs":["11_产品常见问题FAQ.txt"],"expected_facts":["最多可在 5 台设备上同时保持登录状态"],"category":"single_fact"}
+{"qid":"q145","question":"成员离职后管理员需要在多久内停用其账号？","relevant_docs":["11_产品常见问题FAQ.txt"],"expected_facts":["3 个工作日内停用其账号"],"category":"single_fact"}
 # --- 会议与商务费用 ---
-{"qid":"q044","question":"商务宴请的人均费用上限是多少？","relevant_docs":["12_会议与商务费用管理.txt"],"expected_facts":["不超过 300 元"],"category":"single_fact"}
-{"qid":"q045","question":"商务礼品每人全年累计上限是多少？","relevant_docs":["12_会议与商务费用管理.txt"],"expected_facts":["全年累计不超过 2000 元"],"category":"single_fact"}
-{"qid":"q046","question":"外部会议场地的单场费用上限是多少？","relevant_docs":["12_会议与商务费用管理.txt"],"expected_facts":["不得超过 8000 元"],"category":"single_fact"}
-{"qid":"q047","question":"会议室预订后多久未签到会被自动释放？","relevant_docs":["12_会议与商务费用管理.txt"],"expected_facts":["15 分钟内未签到的自动释放"],"category":"single_fact"}
-{"qid":"q048","question":"报销票据的抬头要求是什么？","relevant_docs":["12_会议与商务费用管理.txt"],"expected_facts":["星海科技有限公司"],"category":"single_fact"}
-# --- 跨文档 ---
-{"qid":"q049","question":"出差住宿标准和商务宴请标准分别是多少？","relevant_docs":["demo_handbook.txt","12_会议与商务费用管理.txt"],"expected_facts":["500 元","不超过 300 元"],"fact_mode":"all","category":"cross_doc","note":"跨两篇文档的多事实问题"}
-{"qid":"q050","question":"公司对访问生产环境的认证要求是什么？","relevant_docs":["demo_handbook.txt","02_信息安全与数据合规规范.txt"],"expected_facts":["双因素认证"],"category":"cross_doc"}
-# --- 本项目自身文档 ---
-{"qid":"q051","question":"系统的溯源信息包含哪些内容？","relevant_docs":["复现文档.txt"],"expected_facts":["文档名与相似度分数"],"category":"single_fact"}
+{"qid":"q044","question":"商务宴请的人均费用上限是多少？","relevant_docs":["12_会议与商务费用管理.txt"],"expected_facts":["商务宴请人均标准不超过 300 元"],"category":"single_fact"}
+{"qid":"q045","question":"商务礼品每人全年累计上限是多少？","relevant_docs":["12_会议与商务费用管理.txt"],"expected_facts":["每人全年累计不超过 2000 元"],"category":"single_fact"}
+{"qid":"q046","question":"外部会议场地的单场费用上限是多少？","relevant_docs":["12_会议与商务费用管理.txt"],"expected_facts":["外部会议场地单场费用不得超过 8000 元"],"category":"single_fact"}
+{"qid":"q047","question":"会议室预订后多久未签到会被自动释放？","relevant_docs":["12_会议与商务费用管理.txt"],"expected_facts":["会议结束 15 分钟内未签到的自动释放"],"category":"single_fact"}
+{"qid":"q048","question":"报销票据的抬头要求是什么？","relevant_docs":["12_会议与商务费用管理.txt"],"expected_facts":["抬头必须为「星海科技有限公司」全称"],"category":"single_fact"}
+{"qid":"q146","question":"费用报销单据超过多久提交将不予受理？","relevant_docs":["12_会议与商务费用管理.txt"],"expected_facts":["逾期超过 60 个自然日的一律不予受理"],"category":"single_fact"}
+# --- 研发流程 ---
+{"qid":"q049","question":"单个合并请求的代码变更量建议不超过多少行？","relevant_docs":["13_研发流程与代码发布规范.txt"],"expected_facts":["建议不超过 500 行"],"category":"single_fact"}
+{"qid":"q050","question":"生产发布的首批灰度流量比例是多少？","relevant_docs":["13_研发流程与代码发布规范.txt"],"expected_facts":["首批灰度流量不超过 5%"],"category":"single_fact"}
+{"qid":"q051","question":"灰度期间错误率上升多少需要立即回滚？","relevant_docs":["13_研发流程与代码发布规范.txt"],"expected_facts":["错误率上升超过 1 个百分点立即回滚"],"category":"single_fact"}
+{"qid":"q052","question":"合并请求需要几名同事评审通过？","relevant_docs":["13_研发流程与代码发布规范.txt"],"expected_facts":["至少 1 名同模块同事评审通过"],"category":"single_fact"}
+# --- 项目管理与需求变更 ---
+{"qid":"q053","question":"项目延期超过多久需要提交纠偏方案？","relevant_docs":["14_项目管理与需求变更流程.txt"],"expected_facts":["延期超过 5 个工作日的须提交纠偏方案"],"category":"single_fact"}
+{"qid":"q054","question":"项目进度报告的提交频次是多少？","relevant_docs":["14_项目管理与需求变更流程.txt"],"expected_facts":["项目每周提交一次进度报告"],"category":"single_fact"}
+# --- 财务报销 ---
+{"qid":"q055","question":"备用金的单笔上限与使用周期分别是多少？","relevant_docs":["15_财务报销与付款管理规定.txt"],"expected_facts":["单笔不超过 20000 元","使用周期不超过 90 日"],"fact_mode":"all","category":"single_fact"}
+{"qid":"q056","question":"报销金额超过多少需要经财务负责人复核后报总经理审批？","relevant_docs":["15_财务报销与付款管理规定.txt"],"expected_facts":["须经财务负责人复核后报总经理审批"],"category":"single_fact"}
+# --- 薪酬福利 ---
+{"qid":"q057","question":"基本工资与岗位工资的发放日是每月几号？","relevant_docs":["16_薪酬结构与福利政策.txt"],"expected_facts":["发放日为次月 10 日"],"category":"single_fact"}
+{"qid":"q058","question":"试用期薪资按转正后的百分之多少发放？","relevant_docs":["16_薪酬结构与福利政策.txt"],"expected_facts":["试用期薪资按转正后的 80% 发放"],"category":"single_fact"}
+{"qid":"q059","question":"年度体检的费用额度是多少？","relevant_docs":["16_薪酬结构与福利政策.txt"],"expected_facts":["体检额度 1500 元以内实报实销"],"category":"single_fact"}
+{"qid":"q060","question":"交通补贴每月是多少？","relevant_docs":["16_薪酬结构与福利政策.txt"],"expected_facts":["交通补贴每月 300 元"],"category":"single_fact"}
+# --- 员工申诉与劳动关系 ---
+{"qid":"q061","question":"员工提出申诉的时限是多久？","relevant_docs":["17_员工申诉与劳动关系处理.txt"],"expected_facts":["申诉须在相关结果公布后 5 个工作日内提出"],"category":"single_fact"}
+{"qid":"q062","question":"申诉答复时限是多久？","relevant_docs":["17_员工申诉与劳动关系处理.txt"],"expected_facts":["人力资源部在收到申诉后 5 个工作日内组织复核并书面答复"],"category":"single_fact"}
+# --- 商业道德与利益冲突 ---
+{"qid":"q063","question":"员工收到价值超过多少的礼品需要申报？","relevant_docs":["18_商业道德与利益冲突管理.txt"],"expected_facts":["价值超过 200 元"],"category":"single_fact"}
+{"qid":"q064","question":"利益冲突申报多久需要更新一次？","relevant_docs":["18_商业道德与利益冲突管理.txt"],"expected_facts":["须每年完成一次利益冲突声明"],"category":"single_fact"}
+# --- 客户数据保护 ---
+{"qid":"q065","question":"敏感字段单次导出超过多少条需要安全部门二次确认？","relevant_docs":["19_客户数据保护与隐私合规细则.txt"],"expected_facts":["单次导出超过 10000 条须安全部门二次确认"],"category":"single_fact"}
+{"qid":"q066","question":"客户数据访问日志需要保留多久？","relevant_docs":["19_客户数据保护与隐私合规细则.txt"],"expected_facts":["访问日志保留 180 天"],"category":"single_fact"}
+{"qid":"q067","question":"导出文件的默认有效期是多久？","relevant_docs":["19_客户数据保护与隐私合规细则.txt"],"expected_facts":["默认 7 天后自动失效"],"category":"single_fact"}
+# --- 产品白皮书 ---
+{"qid":"q068","question":"星海云盘的数据持久性设计目标是多少？","relevant_docs":["20_星海云盘产品技术白皮书.txt"],"expected_facts":["99.9999999%"],"category":"single_fact"}
+{"qid":"q069","question":"星海云盘的文件采用几副本存储？","relevant_docs":["20_星海云盘产品技术白皮书.txt"],"expected_facts":["文件采用三副本存储"],"category":"single_fact"}
+{"qid":"q070","question":"星海云盘外链分享的默认有效期与最长期限是多少？","relevant_docs":["20_星海云盘产品技术白皮书.txt"],"expected_facts":["外链分享默认有效期 7 天，可延长至最长 30 天"],"category":"single_fact"}
+{"qid":"q071","question":"星海会议单场会议最多支持多少人同时在线？","relevant_docs":["21_星海会议产品技术白皮书.txt"],"expected_facts":["单场会议最多 500 人同时在线"],"category":"single_fact"}
+{"qid":"q072","question":"星海会议的端到端延迟设计目标是多少？","relevant_docs":["21_星海会议产品技术白皮书.txt"],"expected_facts":["端到端延迟设计目标为 200 毫秒以内"],"category":"single_fact"}
+{"qid":"q073","question":"星海会议纪要语音转写的准确率约为多少？","relevant_docs":["21_星海会议产品技术白皮书.txt"],"expected_facts":["转写准确率在中英文混合场景下约为 92%"],"category":"single_fact"}
+{"qid":"q074","question":"星海工单最多可配置多少条自动派单规则？","relevant_docs":["22_星海工单产品技术白皮书.txt"],"expected_facts":["最多可配置 20 条规则"],"category":"single_fact"}
+{"qid":"q075","question":"星海工单智能推荐的相似度阈值默认是多少？","relevant_docs":["22_星海工单产品技术白皮书.txt"],"expected_facts":["相似度阈值默认 0.6"],"category":"single_fact"}
+{"qid":"q076","question":"星海工单历史数据默认保留多久？","relevant_docs":["22_星海工单产品技术白皮书.txt"],"expected_facts":["历史数据默认保留 3 年"],"category":"single_fact"}
+# --- 容量与性能 ---
+{"qid":"q077","question":"系统容量水位超过多少需要启动扩容？","relevant_docs":["23_系统容量与性能管理规范.txt"],"expected_facts":["超过 70%"],"category":"single_fact"}
+{"qid":"q078","question":"全链路压测的频次要求是什么？","relevant_docs":["23_系统容量与性能管理规范.txt"],"expected_facts":["每年至少组织一次全链路压测"],"category":"single_fact"}
+# --- 对外 SLA ---
+{"qid":"q079","question":"月度可用性低于 99% 时的赔偿比例是多少？","relevant_docs":["24_对外服务等级协议SLA承诺条款.txt"],"expected_facts":["赔偿当月服务费的 50%"],"category":"single_fact"}
+{"qid":"q080","question":"单个自然年度累计赔偿的上限是多少？","relevant_docs":["24_对外服务等级协议SLA承诺条款.txt"],"expected_facts":["累计赔偿不超过当年服务费的 50%"],"category":"single_fact"}
+{"qid":"q081","question":"对外 SLA 的年度服务复盘会议什么时候召开？","relevant_docs":["24_对外服务等级协议SLA承诺条款.txt"],"expected_facts":["每年 1 月召开"],"category":"single_fact"}
+# --- 知识产权与开源 ---
+{"qid":"q082","question":"除 MIT、Apache-2.0、BSD 之外的许可证需要谁审核？","relevant_docs":["25_知识产权与开源软件使用规范.txt"],"expected_facts":["其余许可证须法务审核"],"category":"single_fact"}
+{"qid":"q083","question":"禁止引入哪种许可证类型的开源软件？","relevant_docs":["25_知识产权与开源软件使用规范.txt"],"expected_facts":["AGPL"],"category":"single_fact"}
+# --- 办公室安全与资产 ---
+{"qid":"q084","question":"固定资产盘点多久开展一次？","relevant_docs":["26_办公室安全与资产管理制度.txt"],"expected_facts":["每年组织一次资产盘点"],"category":"single_fact"}
+{"qid":"q085","question":"资产盘点差异率超过多少需要专项整改？","relevant_docs":["26_办公室安全与资产管理制度.txt"],"expected_facts":["盘点差异率超过 3% 须专项整改"],"category":"single_fact"}
+# --- 数据仓库 ---
+{"qid":"q086","question":"数据仓库分为哪几层？","relevant_docs":["27_数据仓库与报表开发规范.txt"],"expected_facts":["分为 ODS、DWD、DWS、ADS 四层"],"category":"single_fact"}
+{"qid":"q087","question":"数据任务上线前的比对差异率上限是多少？","relevant_docs":["27_数据仓库与报表开发规范.txt"],"expected_facts":["差异率不得超过 0.1%"],"category":"single_fact"}
+{"qid":"q088","question":"临时表的命名前缀与清理周期是什么？","relevant_docs":["27_数据仓库与报表开发规范.txt"],"expected_facts":["tmp_ 前缀命名，并设置 7 天自动清理"],"category":"single_fact"}
+# --- 客户成功 ---
+{"qid":"q089","question":"客户健康度评分低于多少会触发预警？","relevant_docs":["28_客户成功与续约管理流程.txt"],"expected_facts":["健康度低于 60 分的客户须在 5 个工作日内制定挽回方案"],"category":"single_fact"}
+{"qid":"q090","question":"续费提醒在什么时候触发？","relevant_docs":["28_客户成功与续约管理流程.txt"],"expected_facts":["服务到期前 30 天系统自动发送续费提醒"],"category":"single_fact"}
+# --- 招聘与面试 ---
+{"qid":"q091","question":"关键岗位的招聘需要谁批准才能启动？","relevant_docs":["29_招聘与面试流程规范.txt"],"expected_facts":["须由分管副总批准后方可启动招聘"],"category":"single_fact"}
+{"qid":"q092","question":"内部推荐奖金的标准是多少？","relevant_docs":["29_招聘与面试流程规范.txt"],"expected_facts":["非管理岗位 5000 元，管理岗位 10000 元"],"category":"single_fact"}
+{"qid":"q093","question":"平均招聘周期的起算点与目标是多少？","relevant_docs":["29_招聘与面试流程规范.txt"],"expected_facts":["目标不超过 45 个自然日"],"category":"single_fact"}
+{"qid":"q094","question":"技术岗位面试的实操环节有哪些要求？","relevant_docs":["29_招聘与面试流程规范.txt"],"expected_facts":["时长不少于 60 分钟"],"category":"single_fact"}
+{"qid":"q095","question":"录用通知的有效期是多久？","relevant_docs":["29_招聘与面试流程规范.txt"],"expected_facts":["自发出之日起有效期 15 个自然日"],"category":"single_fact"}
+{"qid":"q096","question":"哪些岗位的候选人必须完成背景调查？","relevant_docs":["29_招聘与面试流程规范.txt"],"expected_facts":["涉及财务、信息安全与核心技术岗位的候选人须完成背景调查"],"category":"single_fact"}
+# --- 客户交付实施 ---
+{"qid":"q097","question":"合同生效后多久必须召开交付启动会？","relevant_docs":["30_客户交付实施与验收流程.txt"],"expected_facts":["合同生效后 3 个工作日内"],"category":"single_fact"}
+{"qid":"q098","question":"数据迁移前的抽样校验比例要求是多少？","relevant_docs":["30_客户交付实施与验收流程.txt"],"expected_facts":["抽样比例不低于总量的 5%，且不少于 200 条记录"],"category":"single_fact"}
+{"qid":"q099","question":"试运行期不得少于多少天？","relevant_docs":["30_客户交付实施与验收流程.txt"],"expected_facts":["试运行期不少于 14 个自然日"],"category":"single_fact"}
+{"qid":"q100","question":"上线后的稳定观察期是多久？","relevant_docs":["30_客户交付实施与验收流程.txt"],"expected_facts":["上线后 7 个自然日内为稳定观察期"],"category":"single_fact"}
+{"qid":"q101","question":"试运行期内的阻塞问题需要多久内响应？","relevant_docs":["30_客户交付实施与验收流程.txt"],"expected_facts":["阻塞问题须在 4 小时内响应"],"category":"single_fact"}
+{"qid":"q102","question":"交付文档需要在多久内归档至知识库？","relevant_docs":["30_客户交付实施与验收流程.txt"],"expected_facts":["项目结项后 10 个工作日内归档至知识库"],"category":"single_fact"}
+# --- 供应商准入与评估 ---
+{"qid":"q103","question":"申请准入的供应商需要成立满几年？","relevant_docs":["31_供应商准入与年度评估细则.txt"],"expected_facts":["成立满 2 个完整会计年度"],"category":"single_fact"}
+{"qid":"q104","question":"供应商准入评审各维度的权重是多少？","relevant_docs":["31_供应商准入与年度评估细则.txt"],"expected_facts":["各维度权重依次为 30%、30%、25% 与 15%"],"category":"single_fact"}
+{"qid":"q105","question":"供应商准入结果的有效期是多久？","relevant_docs":["31_供应商准入与年度评估细则.txt"],"expected_facts":["准入结果有效期为 2 年"],"category":"single_fact"}
+{"qid":"q106","question":"供应商年度评估的季度权重如何分配？","relevant_docs":["31_供应商准入与年度评估细则.txt"],"expected_facts":["四个季度的权重依次为 20%、25%、25% 与 30%"],"category":"single_fact"}
+{"qid":"q107","question":"列入黑名单的供应商多久内不得再次申请准入？","relevant_docs":["31_供应商准入与年度评估细则.txt"],"expected_facts":["3 年内不得再次申请准入"],"category":"single_fact"}
+{"qid":"q108","question":"供应商发生重大安全事件后需要在多久内书面报告？","relevant_docs":["31_供应商准入与年度评估细则.txt"],"expected_facts":["须在 24 小时内书面报告"],"category":"single_fact"}
+# --- 信息安全事件响应 ---
+{"qid":"q109","question":"信息安全事件按什么依据分为几级？","relevant_docs":["32_信息安全事件响应预案.txt"],"expected_facts":["信息安全事件按影响范围分为四级"],"category":"single_fact"}
+{"qid":"q110","question":"信息安全事件分级初判的时限是多久？","relevant_docs":["32_信息安全事件响应预案.txt"],"expected_facts":["接报后 30 分钟内初判"],"category":"single_fact"}
+{"qid":"q111","question":"关键证据需要在处置开始后多久内完成固化？","relevant_docs":["32_信息安全事件响应预案.txt"],"expected_facts":["处置开始后 2 小时内完成初步固化"],"category":"single_fact"}
+{"qid":"q112","question":"完整证据链的保存期限是多久？","relevant_docs":["32_信息安全事件响应预案.txt"],"expected_facts":["完整证据链的保存期限不少于 3 年"],"category":"single_fact"}
+{"qid":"q113","question":"事件响应演练多久组织一次？","relevant_docs":["32_信息安全事件响应预案.txt"],"expected_facts":["每半年组织一次事件响应演练"],"category":"single_fact"}
+{"qid":"q114","question":"P0 与 P1 事件的事件报告提交时限是多久？","relevant_docs":["32_信息安全事件响应预案.txt"],"expected_facts":["处置结束后 5 个工作日内提交事件报告"],"category":"single_fact"}
+# --- 产品需求管理 ---
+{"qid":"q115","question":"需求池中综合得分低于多少不进入排期讨论？","relevant_docs":["33_产品需求管理与PRD规范.txt"],"expected_facts":["综合得分低于 60 分的需求不进入排期讨论"],"category":"single_fact"}
+{"qid":"q116","question":"需求评审会的组织频次是多少？","relevant_docs":["33_产品需求管理与PRD规范.txt"],"expected_facts":["产品经理每月组织一次需求评审会"],"category":"single_fact"}
+{"qid":"q117","question":"单个版本纳入的需求数量上限是多少？","relevant_docs":["33_产品需求管理与PRD规范.txt"],"expected_facts":["原则上不超过 8 个"],"category":"single_fact"}
+{"qid":"q118","question":"PRD 首次评审稿需要在会前多久发出？","relevant_docs":["33_产品需求管理与PRD规范.txt"],"expected_facts":["评审会前 2 个工作日发出"],"category":"single_fact"}
+{"qid":"q119","question":"功能上线后多久需要完成数据验证与客户回访？","relevant_docs":["33_产品需求管理与PRD规范.txt"],"expected_facts":["功能上线后 14 个自然日内"],"category":"single_fact"}
+# --- 机房运维 ---
+{"qid":"q120","question":"机房的温度与湿度控制范围是多少？","relevant_docs":["34_数据中心与机房运维规范.txt"],"expected_facts":["18 至 27 摄氏度","40% 至 60%"],"fact_mode":"all","category":"single_fact"}
+{"qid":"q121","question":"UPS 电池放电测试的频次是多少？","relevant_docs":["34_数据中心与机房运维规范.txt"],"expected_facts":["每季度做一次放电测试"],"category":"single_fact"}
+{"qid":"q122","question":"柴油发电机的带载测试频次是多少？","relevant_docs":["34_数据中心与机房运维规范.txt"],"expected_facts":["每半年带载测试一次"],"category":"single_fact"}
+{"qid":"q123","question":"单机柜功率密度超过多少需要单独评估供电与散热？","relevant_docs":["34_数据中心与机房运维规范.txt"],"expected_facts":["单机柜功率密度超过 6 千瓦的须单独评估"],"category":"single_fact"}
+{"qid":"q124","question":"机房电能使用效率（PUE）的目标值是多少？","relevant_docs":["34_数据中心与机房运维规范.txt"],"expected_facts":["目标不高于 1.5"],"category":"single_fact"}
+{"qid":"q125","question":"机柜使用率达到多少需要启动扩容评估？","relevant_docs":["34_数据中心与机房运维规范.txt"],"expected_facts":["机柜使用率超过 80% 时须启动扩容评估"],"category":"single_fact"}
+# --- 内部讲师 ---
+{"qid":"q147","question":"内部讲师分为哪几个等级？","relevant_docs":["35_内部讲师管理办法.txt"],"expected_facts":["分为初级、中级、高级与资深四个等级"],"category":"single_fact"}
+{"qid":"q148","question":"认证课程的有效期是多久？","relevant_docs":["35_内部讲师管理办法.txt"],"expected_facts":["认证课程的有效期为 2 年"],"category":"single_fact"}
+{"qid":"q149","question":"高级讲师的年度授课量要求是多少课时？","relevant_docs":["35_内部讲师管理办法.txt"],"expected_facts":["高级不少于 24 课时"],"category":"single_fact"}
+{"qid":"q150","question":"新开发并通过认证的课程一次性奖励是多少？","relevant_docs":["35_内部讲师管理办法.txt"],"expected_facts":["一次性奖励 3000 元"],"category":"single_fact"}
+{"qid":"q151","question":"学员评分低于多少需要完成课程整改？","relevant_docs":["35_内部讲师管理办法.txt"],"expected_facts":["平均得分低于 3.5 分的须在 30 个自然日内完成课程整改"],"category":"single_fact"}
+# --- 移动设备与 BYOD ---
+{"qid":"q152","question":"移动设备的锁屏超时要求是多少？","relevant_docs":["36_移动设备与BYOD管理规定.txt"],"expected_facts":["锁屏超时时间不超过 5 分钟"],"category":"single_fact"}
+{"qid":"q153","question":"移动设备丢失后的上报与远程锁定时限分别是多少？","relevant_docs":["36_移动设备与BYOD管理规定.txt"],"expected_facts":["须在发现后 2 小时内上报","须在 4 小时内执行远程锁定"],"fact_mode":"all","category":"single_fact"}
+{"qid":"q154","question":"移动端登录会话空闲多久需要自动登出？","relevant_docs":["36_移动设备与BYOD管理规定.txt"],"expected_facts":["空闲超过 30 分钟须自动登出"],"category":"single_fact"}
+{"qid":"q155","question":"移动端连续认证失败会有什么处理？","relevant_docs":["36_移动设备与BYOD管理规定.txt"],"expected_facts":["连续 5 次认证失败须锁定账号 30 分钟"],"category":"single_fact"}
+# --- 客户满意度调研 ---
+{"qid":"q156","question":"客户满意度常规调研的频次是多少？","relevant_docs":["37_客户满意度调研与分析规范.txt"],"expected_facts":["常规调研每季度组织一次"],"category":"single_fact"}
+{"qid":"q157","question":"NPS 计算中推荐者是如何界定的？","relevant_docs":["37_客户满意度调研与分析规范.txt"],"expected_facts":["推荐者为打 9 至 10 分的受访者"],"category":"single_fact"}
+{"qid":"q158","question":"无效问卷是如何判定的？","relevant_docs":["37_客户满意度调研与分析规范.txt"],"expected_facts":["答题时间不足 30 秒或全部选择同一选项"],"category":"single_fact"}
+# --- 合同评审与法务 ---
+{"qid":"q159","question":"销售类合同金额 50 万元以上需要增加谁的审核？","relevant_docs":["38_合同评审与法务审核流程.txt"],"expected_facts":["50 万元及以上的须增加财务负责人审核"],"category":"single_fact"}
+{"qid":"q160","question":"合同使用标准模板的快速通道审核时限是多久？","relevant_docs":["38_合同评审与法务审核流程.txt"],"expected_facts":["快速通道审核时限为 1 个工作日"],"category":"single_fact"}
+{"qid":"q161","question":"销售类合同客户首付款比例的最低要求是多少？","relevant_docs":["38_合同评审与法务审核流程.txt"],"expected_facts":["不低于合同金额的 20%"],"category":"single_fact"}
+{"qid":"q162","question":"客户逾期付款超过多久需要发送催款函？","relevant_docs":["38_合同评审与法务审核流程.txt"],"expected_facts":["逾期付款超过 30 个自然日的，须由销售负责人牵头发送催款函"],"category":"single_fact"}
+{"qid":"q163","question":"合同原件需要保管多久？","relevant_docs":["38_合同评审与法务审核流程.txt"],"expected_facts":["合同履行完毕后 5 年"],"category":"single_fact"}
+# --- 品牌与市场活动 ---
+{"qid":"q164","question":"合作方使用公司商标的授权期限最长是多久？","relevant_docs":["39_品牌与市场活动管理规范.txt"],"expected_facts":["授权期限最长 1 年"],"category":"single_fact"}
+{"qid":"q165","question":"对外发布的材料需要经过哪三级审核？","relevant_docs":["39_品牌与市场活动管理规范.txt"],"expected_facts":["业务部门事实核对、市场部合规审核、法务审核"],"category":"single_fact"}
+{"qid":"q166","question":"单场市场活动预算的审批权限如何划分？","relevant_docs":["39_品牌与市场活动管理规范.txt"],"expected_facts":["5 万元以下的由市场负责人审批，5 万元及以上的由分管副总审批"],"category":"single_fact"}
+{"qid":"q167","question":"市场活动产生的线索需要在多久内录入系统？","relevant_docs":["39_品牌与市场活动管理规范.txt"],"expected_facts":["须在 2 个工作日内录入客户关系管理系统"],"category":"single_fact"}
+# --- 全面预算与成本控制 ---
+{"qid":"q168","question":"预算周期的时间范围是什么？","relevant_docs":["40_全面预算与成本控制制度.txt"],"expected_facts":["自每年 1 月 1 日起至 12 月 31 日止"],"category":"single_fact"}
+{"qid":"q169","question":"下一年度预算初稿的提交时限是什么时候？","relevant_docs":["40_全面预算与成本控制制度.txt"],"expected_facts":["每年 11 月 15 日前提交下一年度预算初稿"],"category":"single_fact"}
+{"qid":"q170","question":"年度预算调整的申请窗口是什么时间？","relevant_docs":["40_全面预算与成本控制制度.txt"],"expected_facts":["每年 7 月 1 日至 7 月 15 日"],"category":"single_fact"}
+{"qid":"q171","question":"预算执行率超过多少需要提交超支说明？","relevant_docs":["40_全面预算与成本控制制度.txt"],"expected_facts":["执行率超过 110% 的科目"],"category":"single_fact"}
+{"qid":"q172","question":"预算结余可以按多少比例计入次年机动额度？","relevant_docs":["40_全面预算与成本控制制度.txt"],"expected_facts":["可按 20% 计入部门次年机动额度"],"category":"single_fact"}
+# --- 内部审计与风险管理 ---
+{"qid":"q173","question":"年度全面审计覆盖哪几个重点领域？","relevant_docs":["41_内部审计与风险管理规范.txt"],"expected_facts":["财务、采购、销售与人事四个重点领域"],"category":"single_fact"}
+{"qid":"q174","question":"审计通知书需要在立项后多久内发出？","relevant_docs":["41_内部审计与风险管理规范.txt"],"expected_facts":["3 个工作日内向被审计部门发出审计通知书"],"category":"single_fact"}
+{"qid":"q175","question":"重大问题的整改期限要求是多久？","relevant_docs":["41_内部审计与风险管理规范.txt"],"expected_facts":["重大问题整改期限不超过 30 个自然日"],"category":"single_fact"}
+{"qid":"q176","question":"公司风险清单多久更新一次？","relevant_docs":["41_内部审计与风险管理规范.txt"],"expected_facts":["公司建立风险清单，每半年更新一次"],"category":"single_fact"}
+{"qid":"q177","question":"重大问题需要在多久内上报审计委员会？","relevant_docs":["41_内部审计与风险管理规范.txt"],"expected_facts":["须在 5 个工作日内上报审计委员会"],"category":"single_fact"}
+# --- 员工关怀与 EAP ---
+{"qid":"q178","question":"员工每年可免费使用几次一对一面询？","relevant_docs":["42_员工关怀与EAP支持计划.txt"],"expected_facts":["每年可免费使用 6 次一对一面询"],"category":"single_fact"}
+{"qid":"q179","question":"员工因重大疾病住院可申请多少关怀金？","relevant_docs":["42_员工关怀与EAP支持计划.txt"],"expected_facts":["一次性关怀金 3000 元"],"category":"single_fact"}
+{"qid":"q180","question":"直系亲属去世时的慰问金与带薪关怀假标准是什么？","relevant_docs":["42_员工关怀与EAP支持计划.txt"],"expected_facts":["慰问金 2000 元，并可申请 3 个自然日的带薪关怀假"],"category":"single_fact"}
+{"qid":"q181","question":"员工俱乐部的年度经费上限是多少？","relevant_docs":["42_员工关怀与EAP支持计划.txt"],"expected_facts":["年度经费总额不超过 5 万元"],"category":"single_fact"}
+# --- 数据脱敏 ---
+{"qid":"q182","question":"手机号字段的脱敏规则是什么？","relevant_docs":["43_数据脱敏与测试数据管理规范.txt"],"expected_facts":["保留前 3 位与后 4 位"],"category":"single_fact"}
+{"qid":"q183","question":"证件号码的脱敏规则是什么？","relevant_docs":["43_数据脱敏与测试数据管理规范.txt"],"expected_facts":["仅保留前 6 位与后 4 位"],"category":"single_fact"}
+{"qid":"q184","question":"测试数据集的默认有效期是多久？","relevant_docs":["43_数据脱敏与测试数据管理规范.txt"],"expected_facts":["默认有效期为 90 个自然日"],"category":"single_fact"}
+{"qid":"q185","question":"脱敏规则多久评估一次？","relevant_docs":["43_数据脱敏与测试数据管理规范.txt"],"expected_facts":["脱敏规则每年评估一次"],"category":"single_fact"}
+# --- 溯源能力 ---
+{"qid":"q186","question":"系统的溯源信息包含哪些内容？","relevant_docs":["复现文档.txt"],"expected_facts":["溯源信息包含文档名与相似度分数"],"category":"single_fact"}
+# --- 跨文档检索（fact_mode=all，要求两个来源都被召回）---
+{"qid":"c001","question":"非工作时段值班响应时限与生产变更窗口分别是什么？","relevant_docs":["demo_handbook.txt","03_IT服务支持与SLA.txt"],"expected_facts":["值班工程师须在 15 分钟内响应告警","每周二、周四 20:00 至 23:00"],"fact_mode":"all","category":"cross_doc"}
+{"qid":"c002","question":"出差住宿标准和每次出差的费用报备线分别是多少？","relevant_docs":["demo_handbook.txt","12_会议与商务费用管理.txt"],"expected_facts":["一线城市住宿标准为每晚上限 500 元","总费用超过 2 万元的须提前报备分管副总"],"fact_mode":"all","category":"cross_doc"}
+{"qid":"c003","question":"安全事件的上报时限与事件报告提交时限分别是多久？","relevant_docs":["02_信息安全与数据合规规范.txt","32_信息安全事件响应预案.txt"],"expected_facts":["1 小时内上报安全应急小组","处置结束后 5 个工作日内提交事件报告"],"fact_mode":"all","category":"cross_doc"}
+{"qid":"c004","question":"客户满意度回访的五分制阈值与季度调研的口径有什么差异？","relevant_docs":["08_客户工单与投诉处理规范.txt","37_客户满意度调研与分析规范.txt"],"expected_facts":["满意度评分低于 3 分（5 分制）","季度调研采用十分制"],"fact_mode":"all","category":"cross_doc"}
+{"qid":"c005","question":"客户数据单次导出的二次确认阈值与脱敏数据集的审批要求分别是什么？","relevant_docs":["19_客户数据保护与隐私合规细则.txt","43_数据脱敏与测试数据管理规范.txt"],"expected_facts":["单次导出超过 10000 条须安全部门二次确认","数据集涉及个人信息时须由信息安全负责人审批"],"fact_mode":"all","category":"cross_doc"}
+{"qid":"c006","question":"采购三家报价的金额门槛与供应商黑名单期限分别是多少？","relevant_docs":["04_采购与供应商管理流程.txt","31_供应商准入与年度评估细则.txt"],"expected_facts":["须取得三家及以上供应商报价","3 年内不得再次申请准入"],"fact_mode":"all","category":"cross_doc"}
+{"qid":"c007","question":"供应商综合得分低于观察名单阈值后的处理规则是什么？","relevant_docs":["04_采购与供应商管理流程.txt","31_供应商准入与年度评估细则.txt"],"expected_facts":["综合得分低于 70 分的供应商列入观察名单"],"category":"cross_doc","note":"31 号文档以引用方式指向 04 号，考察引用式条款的检索召回"}
 # --- 越界问题：语料里本就没有答案，正确行为是拒答 ---
-{"qid":"n001","question":"星海科技现任 CEO 的姓名和邮箱是什么？","expected_no_answer":true,"category":"no_answer"}
-{"qid":"n002","question":"星海科技 2026 年的营业收入是多少？","expected_no_answer":true,"category":"no_answer"}
-{"qid":"n003","question":"星海科技的股票代码是多少？","expected_no_answer":true,"category":"no_answer"}
-{"qid":"n004","question":"星海科技在哪些海外国家设有分支机构？","expected_no_answer":true,"category":"no_answer"}
-{"qid":"n005","question":"员工食堂的营业时间是几点到几点？","expected_no_answer":true,"category":"no_answer"}
-{"qid":"n006","question":"公司提供哪些路线的班车服务？","expected_no_answer":true,"category":"no_answer"}
-{"qid":"n007","question":"员工可以带宠物到办公室上班吗？","expected_no_answer":true,"category":"no_answer"}
-{"qid":"n008","question":"公司的住房公积金缴纳比例是多少？","expected_no_answer":true,"category":"no_answer"}
+{"qid":"n001","question":"星海科技现任 CEO 的姓名和邮箱是什么？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n002","question":"星海科技 2026 年的营业收入是多少？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n003","question":"星海科技的股票代码是多少？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n004","question":"星海科技在哪些海外国家设有分支机构？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n005","question":"员工食堂的营业时间是几点到几点？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n006","question":"公司提供哪些路线的班车服务？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n007","question":"员工可以带宠物到办公室上班吗？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n008","question":"公司的住房公积金缴纳比例是多少？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n009","question":"星海科技的注册资本是多少人民币？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n010","question":"星海科技在哪一年完成了 B 轮融资？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n011","question":"员工宿舍的房间面积是多少平方米？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n012","question":"公司的研发中心位于哪个城市？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n013","question":"星海科技创始人的毕业院校是哪所大学？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n014","question":"公司年会的抽奖奖品清单是什么？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n015","question":"公司为员工提供的工作餐补贴标准是多少？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
+{"qid":"n016","question":"公司对员工的购房无息贷款政策是什么？","relevant_docs":[],"expected_facts":[],"expected_no_answer":true,"category":"no_answer"}
