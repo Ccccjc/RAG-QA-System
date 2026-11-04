@@ -4,24 +4,17 @@
 
 职责：密码哈希 + JWT 签发/校验 + FastAPI 路由鉴权依赖。
 
-依赖替换说明
-------------
-- `python-jose` → `PyJWT`
-  python-jose 已多年未实质维护，且历史上出现过 CVE-2024-33663/33664
-  （JWE 相关）等问题。PyJWT 是目前社区事实标准，被 Authlib、FastAPI
-  官方安全教程推荐，维护活跃。
-
-- `passlib` → 直接使用 `bcrypt`
-  passlib 1.7.4 发布于 2019 年，已停止维护；它与 bcrypt >= 4.1 存在
-  兼容性问题（passlib 内部访问了 bcrypt.__about__ 私有属性），
-  在新环境里会打印难看的警告甚至报错。
-  这里直接调用 bcrypt 官方 API，去掉这层不再有人维护的封装。
+依赖选择
+--------
+- JWT 用 `PyJWT`：维护活跃，是 FastAPI 官方安全教程推荐的实现。
+- 密码哈希直接调用 `bcrypt` 官方 API。passlib 已停止维护，且与
+  bcrypt >= 4.1 存在兼容性问题（内部访问了 bcrypt 已移除的私有属性），
+  包一层反而多一个故障点。
 
 时区处理
 --------
-旧代码用 `datetime.utcnow()`，它在 Python 3.12 起被标记废弃（返回
-naive datetime，容易与 tz-aware 时间比较出错）。
-这里统一改用 `datetime.now(timezone.utc)`。
+统一用 `datetime.now(timezone.utc)`。`datetime.utcnow()` 在 Python 3.12
+起被标记废弃，且返回 naive datetime，容易与 tz-aware 时间比较出错。
 
 bcrypt 的 72 字节限制
 --------------------

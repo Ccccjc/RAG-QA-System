@@ -2,20 +2,18 @@
 基于官方 OpenAI SDK 的统一 Embedding 实现
 ========================================
 
-与 LLM 层同理，智谱与百炼的 Embedding 都走 OpenAI 兼容端点，
-这里用 `openai` SDK 统一调用，替换旧的 `zhipuai` / `dashscope` 私有实现。
+智谱与百炼的 Embedding 都走 OpenAI 兼容端点，这里用 `openai` SDK 统一调用。
 
 实现 `langchain_core.embeddings.Embeddings` 接口，
-这样既能直接被 `langchain-chroma` 的 Chroma 接受，
-也保持与旧版 `CachedNormalizedEmbeddings` 装饰器的兼容。
+可直接被 `langchain-chroma` 的 Chroma 接受，
+也可套上 `CachedNormalizedEmbeddings` 做归一化与缓存。
 
-关键改进
---------
-1. **异步向量化用原生 AsyncOpenAI**，不再线程池伪装
-2. **批量分片**：百炼/智谱的单次批量上限有限（通常 10 条），
-   超过 `EMBEDDING_BATCH_SIZE` 的输入自动切批，避免「一次性传 500 个
-   chunk 直接被上游拒掉」的老问题
-3. **重试**：指数退避，抖动自动重试
+要点
+----
+1. **异步向量化用原生 AsyncOpenAI**，不占线程池
+2. **批量分片**：上游单次批量上限通常为 10 条，超过 `EMBEDDING_BATCH_SIZE`
+   的输入自动切批，避免一次性传几百个 chunk 被直接拒掉
+3. **重试**：指数退避，只重试值得重试的错误（见 `app.utils.retry`）
 """
 from __future__ import annotations
 
@@ -169,10 +167,10 @@ class OpenAICompatibleEmbedding(Embeddings):
         """
         基于词法重叠生成确定性占位向量（算法与取舍见模块头部说明）
 
-        旧实现（crc32 做种子 + 伪随机）虽然确定性，但任意两段文本的向量
-        **近似正交**，语义相近也不例外——检索永远召回不到东西，
-        无 Key 时整条链路看起来是坏的。改为对 token 做带符号哈希后，
-        共享词越多余弦越高，演示场景下检索能真正命中。
+        不能用伪随机向量：即使确定性，任意两段文本也会**近似正交**，
+        语义相近也不例外，检索永远召回不到东西，无 Key 时整条链路
+        看起来是坏的。对 token 做带符号哈希后，共享词越多余弦越高，
+        演示场景下检索能真正命中。
         """
         # 空文本/纯符号文本给一个固定的非零向量，避免零向量破坏余弦计算
         counts = Counter(_tokenize(text)) or Counter({"\x00": 1})

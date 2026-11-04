@@ -14,7 +14,8 @@ Layer 3 – 语义记忆（Semantic Memory）
     向量数据库（Chroma），由 VectorRetriever 管理，此模块不直接操作。
     在 get_memory_summary() 中声明其存在，便于统一描述。
 
-本模块保留旧版逻辑不变（三层划分、压缩阈值语义），仅做类型现代化。
+情节记忆的压缩结果只存在于当前请求的内存里，不回写数据库：
+下一轮请求会重新从数据库装载原始消息，必要时再次压缩。
 """
 from __future__ import annotations
 
@@ -107,8 +108,8 @@ class MemoryManager:
         使 ``_messages`` 总长度恰好等于 ``max_history``，且摘要消息位于最前。
         这样 ``get_history()`` 的 ``[-max_history:]`` 窗口**一定包含摘要**。
 
-        （旧实现保留 compress_threshold 条最近消息，摘要被挤到窗口之外，
-        等于「算完就丢」——压缩白做，还多付出一次 LLM 调用。）
+        若保留 compress_threshold 条最近消息，摘要会被挤到窗口之外，
+        等于「算完就丢」——压缩白做，还多付一次 LLM 调用。
         """
         keep = max(1, self.max_history - 1)
         if len(self._messages) <= keep:

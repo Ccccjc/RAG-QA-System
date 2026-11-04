@@ -92,12 +92,12 @@ class TestDistanceToSimilarity:
         ]
         assert all(a >= b for a, b in zip(values, values[1:]))
 
-    def test_threshold_is_now_meaningful(self):
+    def test_threshold_is_meaningful(self):
         """
-        回归测试：旧实现用 1/(1+d)，归一化向量下值域恒在 [0.2, 1.0]，
+        归一化向量下，若按 1/(1+d) 计算相似度，值域恒在 [0.2, 1.0]，
         无关内容也能拿到 0.25+，阈值过滤形同虚设。
 
-        换成余弦语义后，不相关片段（cos ≈ 0.3）必须落在默认阈值之下。
+        用余弦语义后，不相关片段（cos ≈ 0.3）必须落在默认阈值之下。
         """
         irrelevant_distance = 2 - 2 * 0.3      # cos = 0.3 的不相关内容
         relevant_distance = 2 - 2 * 0.8        # cos = 0.8 的高度相关内容

@@ -20,9 +20,8 @@ Embedding 装饰器：L2 归一化 + Redis 缓存
 
 装饰器不改变 delegate 的语义，Redis 不可用时自动退化为「只归一化」。
 
-实现方式采用组合（composition）而非继承：
-旧版继承 langchain_core.embeddings.Embeddings 后手动转发，
-这里直接持有一个 delegate 并实现同名接口，语义等价但依赖更少。
+实现方式采用组合（composition）而非继承：直接持有一个 delegate 并实现同名接口，
+语义等价但依赖更少。
 """
 from __future__ import annotations
 

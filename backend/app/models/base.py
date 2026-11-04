@@ -4,19 +4,15 @@
 
 统一 SQLAlchemy 声明式基类与公共字段 Mixin。
 
-为什么要合并成一个 Base
-------------------------
-旧实现里 `document.py`、`chat.py`、`user.py` 各自执行了一次
-`declarative_base()`，于是进程中存在三套互不相识的 MetaData：
+为什么是单一 Base
+------------------
+全项目共用一份 MetaData，一次 `Base.metadata.create_all()` 就能建全部表，
+跨模型的 `relationship()` 与外键也能被统一解析。
+若按模型各建一个 `declarative_base()`，就会出现多份互不相识的 MetaData：
+建表要逐份调用 `create_all()`（漏一份不会报错，只是少建一张表），
+外键与关系也无法跨模型解析。
 
-- `init_db.py` 不得不对三份 metadata 分别调用 `create_all()`，
-  漏掉一个就少建一张表，而且不会报错；
-- 跨模型的 `relationship()` / 外键约束无法被统一解析；
-- `declarative_base()` 本身在 SQLAlchemy 2.0 已被标记为 legacy。
-
-现在改为单一 `Base`（2.0 推荐的 `DeclarativeBase` 写法）+ `Mapped` /
-`mapped_column` 类型注解，一次 `Base.metadata.create_all()` 建全部表，
-并让 IDE 与 mypy 能对模型字段做静态检查。
+模型字段统一用 `Mapped` / `mapped_column` 注解，便于 IDE 与 mypy 做静态检查。
 
 时区约定
 --------

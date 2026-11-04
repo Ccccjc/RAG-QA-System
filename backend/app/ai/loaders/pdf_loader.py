@@ -2,13 +2,10 @@
 PDF 文档加载器
 ==============
 
-直接使用 pypdf 读取，替代 langchain_community.document_loaders.PyPDFLoader。
+直接使用 pypdf 读取。
 
-改进点
-------
-- 不再依赖 langchain_community 这个大杂烩包
-- 逐页产出 Document，metadata 带页码，供溯源定位「第几页」
-- 跳过空白页，避免产生无意义的空 chunk
+逐页产出 Document，metadata 带页码，供溯源定位「第几页」；
+空白页（如纯图片页）会被跳过，避免产生无意义的空 chunk。
 """
 from __future__ import annotations
 

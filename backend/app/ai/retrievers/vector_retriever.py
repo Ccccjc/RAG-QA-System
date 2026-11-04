@@ -2,18 +2,19 @@
 向量检索器（Retriever Layer）
 ============================
 
-在 Chroma 之上封装检索逻辑，解决旧版检索的几个实际问题。
+在 Chroma 之上封装检索、相似度换算与结果清洗。
 
-相似度换算（保留旧版的正确实现）
-------------------------------
+相似度换算
+----------
 Chroma 默认 hnsw:space="l2"，返回**平方欧氏距离**。当入库与查询向量
 均已 L2 归一化（由 CachedNormalizedEmbeddings 保证）时：
     ||a-b||² = ||a||² + ||b||² - 2·a·b = 2 - 2·cos
     =>  cos = 1 - score/2
-旧旧实现（更早的一版）用 1/(1+d)，值域恒在 [0.2,1.0]，阈值形同虚设；
-现在改用余弦语义，MIN_SIMILARITY_THRESHOLD 才真正生效。
 
-新增优化
+这一步是阈值有物理含义的前提：不换算成余弦，score 的量纲会随向量模长漂移，
+`MIN_SIMILARITY_THRESHOLD` 就只是个魔数。
+
+检索策略
 --------
 1. **MMR 重排**：相似度检索会因「某段原文被反复切出相似片段」而返回
    大量近重复结果，占用宝贵的上下文预算。MMR（最大边际相关性）在
@@ -201,7 +202,7 @@ class VectorRetriever:
             `list[Document]`（**不含分数**），而阈值过滤需要每条结果的分数。
             这里先用 `similarity_search_with_score` 取回带距离的候选池，
             按内容建立「内容 → 距离」映射，再为 MMR 选中的文档回填分数。
-            （旧实现把 Document 当 (doc, distance) 解包，必然抛 TypeError。）
+            注意不能把返回的 Document 当 (doc, distance) 解包——它不是元组。
         """
         fetch_k = max(k + 1, settings.RETRIEVAL_MMR_FETCH_K)
         try:

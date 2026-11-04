@@ -5,8 +5,8 @@ Agent 服务层
 将 ReActAgent、MemoryManager、ToolRegistry 组合为对外接口，
 管理会话生命周期（从数据库加载历史、推理完毕后持久化）。
 
-相比旧版的改进：类型注解现代化（tuple[...] / list[...] / dict[...]）。
-业务逻辑（构建 Agent、加载历史、非流式/流式问答、持久化）保持不变。
+每次请求创建独立的 MemoryManager 与 Agent，
+避免并发请求之间共享记忆状态。
 """
 from __future__ import annotations
 
@@ -103,8 +103,7 @@ class AgentService:
         """从数据库加载对话历史到 MemoryManager
 
         装载上限必须大于 AGENT_COMPRESS_THRESHOLD，否则内存里的消息数永远
-        达不到压缩阈值，「情节记忆压缩」这条分支不可达，三层记忆会退化成
-        两层——这正是旧版的问题所在。
+        达不到压缩阈值，「情节记忆压缩」这条分支不可达，三层记忆会退化成两层。
         """
         messages = await self.chat_repo.get_recent_messages(
             session_db_id, limit=settings.AGENT_HISTORY_LOAD_LIMIT

@@ -188,20 +188,19 @@ def rag_exception_to_http(exc: RAGException) -> JSONResponse:
     **为什么返回 JSONResponse 而非 HTTPException？**
     FastAPI 的异常处理器（exception_handler）必须返回一个 `Response` 对象
     （或可调用的 ASGI app），而 `HTTPException` 实例本身**不是** Response、
-    也不可调用。旧实现 return 一个 HTTPException 实例，在 fastapi 0.141
-    下会被 starlette 尝试 `await response(...)` 而抛
-    `TypeError: 'HTTPException' object is not callable`，最终所有业务异常
+    也不可调用。若返回 HTTPException 实例，starlette 会尝试 `await response(...)`
+    而抛 `TypeError: 'HTTPException' object is not callable`，最终所有业务异常
     都被兜底 handler 吞成 500。
 
     这里直接返回 JSONResponse，既能精确控制响应体，也符合异常处理器的契约。
 
-    响应体保持与旧版一致的结构，并额外在顶层补 `message` 字段：
+    响应体在 `detail` 之外额外在顶层补 `message` 字段：
         {"detail": {"code": ..., "message": ..., "detail": ...}, "message": "..."}
 
     顶层 `message` 是给前端 APIClient._handle_response 用的：
-    它读 `data.get("message", data.get("detail", ...))`，旧实现返回的
-    错误体只有 detail，前端会把整个 dict 当作错误消息显示。补上顶层
-    message 后，前端能直接取到可读的错误描述，无需改前端代码。
+    它读 `data.get("message", data.get("detail", ...))`；只有 `detail` 时，
+    前端会把整个 dict 当作错误消息显示。补上顶层 message 后，
+    前端能直接取到可读的错误描述，无需改前端代码。
     """
     return JSONResponse(
         status_code=exc.status_code,

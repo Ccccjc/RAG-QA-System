@@ -28,7 +28,7 @@ def _sse_json(event: dict) -> str:
     """把事件字典编码为一条 SSE 帧
 
     JSON 化是关键：它会把正文里的换行转义成 ``\\n``，避免裸换行被 SSE
-    当作帧边界，导致流式回答丢失所有换行（旧实现直接拼接原始文本）。
+    当作帧边界，导致流式回答丢失所有换行。
     """
     return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 

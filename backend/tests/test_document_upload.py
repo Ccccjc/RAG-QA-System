@@ -1,7 +1,7 @@
 """
-文档上传的 P0 回归测试
+文档上传的回归测试
 
-锁定两个真实造成过线上数据不一致的缺陷：
+锁定两个会造成数据不一致的缺陷：
 
 1. 文件名三方不一致
    入库写的是上传时的原始文件名，磁盘落盘和向量 metadata 用的却是
@@ -9,12 +9,12 @@
    三方对不上，删除和溯源都会踩空。
 
 2. 孤儿向量
-   向量写入 Chroma 成功、但数据库更新失败时，旧代码只把文档标成 failed，
+   向量写入 Chroma 成功、但数据库更新失败时，若只把文档标成 failed，
    已经写进去的向量无人认领。重复上传会不断产生重复向量。
 
 这里用替身对象顶替 Repository 和向量库，不依赖 MySQL / Chroma。
 
-注意：新版 DocumentService._save_file 使用 settings.UPLOAD_PATH（绝对路径），
+注意：DocumentService._save_file 使用 settings.UPLOAD_PATH（绝对路径），
 测试通过 monkeypatch 把 UPLOAD_DIR 指向临时目录即可（resolve_path 会识别
 绝对路径并直接返回）。
 """

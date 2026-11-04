@@ -3,13 +3,11 @@
 ==========================
 
 Agent 通过此模块发现、注册、调用工具。
-每个工具有名称和描述；描述直接注入 Prompt，LLM 根据描述决定调用哪个工具。
+每个工具有名称和描述；描述直接注入 Prompt，或作为 JSON Schema 下发给模型，
+LLM 据此决定调用哪个工具。
 
-改进点
-------
-- 用 `typing.Protocol` 声明工具可调用对象的形状，替代散落的 Callable
-- 同步函数统一用 asyncio.to_thread 派发（替代 run_in_executor 手写）
-- 保留旧版的「异步优先、同步降级线程池」语义
+调用约定：优先走 `async_func`；只有同步实现时用 `asyncio.to_thread`
+派发到线程池，避免阻塞事件循环。
 """
 from __future__ import annotations
 

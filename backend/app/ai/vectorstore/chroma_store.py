@@ -4,12 +4,8 @@
 
 封装 Chroma 的连接与生命周期，供检索器与文档入库共用。
 
-依赖替换说明
-------------
-旧版 `from langchain_community.vectorstores import Chroma`，
-langchain-chroma 已从 langchain_community 独立为专用包，
-两者对 Chroma 的封装行为一致（构造参数相同），这里切换到：
-    from langchain_chroma import Chroma
+使用独立的 `langchain-chroma` 包（构造参数与 langchain_community 内的
+封装一致）。
 
 关于 Chroma 1.x 的兼容性
 ------------------------

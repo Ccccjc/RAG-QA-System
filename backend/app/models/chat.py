@@ -61,7 +61,7 @@ class ChatSession(Base, TimestampMixin, SoftDeleteMixin):
 
     # 关联消息：仅作 ORM 级联声明。
     #   lazy="raise"          —— 会话列表等场景绝不应隐式加载全部消息。
-    #       旧版用 selectin，会把每个会话的全部消息正文（含大字段
+    #       若用 selectin，会把每个会话的全部消息正文（含大字段
     #       agent_scratchpad）一起拉出来，会话越多、历史越长越慢。
     #       需要消息时一律走 ChatRepository.get_messages 显式查询。
     #   passive_deletes=True  —— 硬删除交给数据库的 ON DELETE CASCADE，

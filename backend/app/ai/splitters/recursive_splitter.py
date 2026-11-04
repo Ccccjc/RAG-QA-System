@@ -2,25 +2,20 @@
 文本切分器（Splitter Layer）
 ===========================
 
-封装 `langchain_text_splitters`（1.x）的递归字符切分。
+封装 `langchain_text_splitters` 的递归字符切分。
 
-依赖替换说明
-------------
-旧版写了 try/except 双路径兼容：
-    try:     from langchain_text_splitters import RecursiveCharacterTextSplitter
-    except:  from langchain.text_splitter import ...
-这是「新旧版本过渡期」的写法。现在直接依赖拆分出来的
-langchain-text-splitters 1.x，`langchain.text_splitter` 这个老路径
-（langchain 0.1 单体包）已彻底移除，删除那段死分支。
+关于 chunk_id
+--------------
+chunk_id = 源文件名 + 批内序号 + 内容哈希（前 12 位），见 `make_chunk_id`。
 
-关于 chunk_id 的稳定性
---------------------
-旧版用 `f"{source_file}_{i}"` 作为 chunk_id，仅凭文件名 + 序号，
-同一文件重复上传、或文件内容变化后，chunk 与 ID 的映射会漂移，
-导致「删除旧版本向量」不可靠。
-这里用「源文件名 + 内容哈希」生成稳定 ID：
-  - 内容不变的 chunk，其 ID 跨次上传保持不变（幂等，可去重）
-  - 内容变化后 ID 随之变化，与向量一一对应
+- 内容变化 → 哈希变 → ID 变，与向量一一对应
+- 序号是整批 chunk 的全局下标：在文档靠前的位置插入内容，会使其后
+  所有 chunk 的序号偏移，即使正文没变、ID 也会变
+- 同名文件重复上传时落盘文件名会带 `_1`/`_2` 后缀，ID 同样不同
+
+所以 chunk_id 只保证**同一批次内唯一**，不承担跨次上传的幂等去重。
+重复内容的清理交给两处：检索阶段由 `ENABLE_CONTEXT_DEDUP` 按正文去重，
+删除文档时按 `documents.vector_ids` 精确删除。
 """
 from __future__ import annotations
 

@@ -4,10 +4,8 @@
 
 对应 `documents` 表，记录已上传文档的落盘位置、解析状态与向量 ID。
 
-字段与旧版保持一致（含列名），仅把声明方式从 legacy
-`declarative_base()` + `Column()` 改为 SQLAlchemy 2.0 的
-`DeclarativeBase` + `Mapped`/`mapped_column`。
-因此既有 SQLite / MySQL 数据可直接沿用，无需迁移。
+字段名与既有数据库保持一致，因此 SQLite / MySQL 上的老数据可直接沿用，
+无需迁移。
 
 注意 `doc_metadata` 这个字段名：
 SQLAlchemy 的声明式基类用 `metadata` 持有 MetaData 对象，

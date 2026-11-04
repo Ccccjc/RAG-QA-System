@@ -4,9 +4,9 @@
 
 集中管理异步引擎、会话工厂与建表逻辑。
 
-旧版把引擎创建写死在 `app/api/deps.py`，`init_db.py` 又自建了第二个引擎，
-两处配置稍有出入就会出现「建表用的库」和「服务跑的库」不是一个的问题。
-这里收敛为单一来源，deps.py 与 init_db 脚本都从这里取。
+引擎只在这里创建，deps.py 与 init_db 脚本都从这里取。
+否则两处各自建引擎、配置稍有出入，就会出现「建表用的库」和
+「服务跑的库」不是一个的问题。
 
 连接池策略
 ----------
@@ -149,8 +149,8 @@ async def init_db() -> None:
     """
     建表（幂等，已存在的表不会重建）
 
-    一次性创建所有模型对应的表：现在全部模型共用同一个 Base.metadata，
-    不需要像旧版那样对三份 metadata 反复调用 create_all。
+    一次性创建所有模型对应的表：全部模型共用同一个 Base.metadata，
+    一次 create_all 即可。
     """
     # 导入模型以触发注册；不导入的话 metadata 里没有任何表
     from app.models.base import Base  # noqa: F401  pylint: disable=import-outside-toplevel

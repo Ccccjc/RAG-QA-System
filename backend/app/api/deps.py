@@ -4,17 +4,12 @@
 
 组装 Repository / Service / 单例资源。
 
-相比旧版的改进
---------------
-1. **数据库会话统一走 app.db.session.get_db**
-   旧版在这里自建 engine，与 init_db.py 的引擎分离；
-   现在二者共用同一来源，避免「建表库 ≠ 运行库」。
-
-2. **向量库单例走 app.ai.vectorstore.get_vector_store**
-   带锁的单例 + 明确的 reset 接口，替代旧版裸全局变量。
-
-3. **Service 工厂用 FastAPI 依赖**，而非在路由里手动 new，
-   便于后续替换实现与测试注入。
+- 数据库会话统一走 `app.db.session.get_db`，与建表脚本共用同一个引擎，
+  避免「建表库 ≠ 运行库」。
+- 向量库走 `get_vector_store` 的带锁单例，并提供 reset 接口供测试或
+  运行期切换 embedding 后重建。
+- Service 用 FastAPI 依赖组装，而不是在路由里手动 new，
+  便于替换实现与测试注入。
 """
 from __future__ import annotations
 

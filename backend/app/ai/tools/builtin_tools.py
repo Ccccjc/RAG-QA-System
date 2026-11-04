@@ -9,14 +9,14 @@
 
 calculator 的安全说明
 ---------------------
-旧实现用 `eval(expression, {"__builtins__": {}}, math_names)`，清空
-builtins 看似安全，实则 `().__class__.__base__.__subclasses__()` 这类
-链式属性访问仍可触达 `os` / `subprocess`，是可沙箱逃逸的。而工具入参
-直接来自 LLM 输出，一旦 prompt 被注入即可执行任意代码。
+工具入参直接来自 LLM 输出，一旦 prompt 被注入，任何能触达解释器的求值方式
+都会变成任意代码执行。`eval` 即使清空 `__builtins__` 也不安全：
+`().__class__.__base__.__subclasses__()` 这类链式属性访问仍可触达
+`os` / `subprocess`。
 
-这里改为 **AST 白名单求值**：只放行数字常量、四则运算/幂/取模、一元
+因此这里用 **AST 白名单求值**：只放行数字常量、四则运算/幂/取模、一元
 正负、以及 math 的纯数值函数；属性访问仅允许 `math.xxx` 常量与函数。
-不再使用 eval，越界节点直接抛错。
+不使用 `eval`，越界节点直接抛错。
 """
 from __future__ import annotations
 

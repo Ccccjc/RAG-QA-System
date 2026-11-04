@@ -2,8 +2,7 @@
 通用响应 Schema
 ================
 
-统一 API 响应包裹结构。使用 Pydantic 2.x 的 model_config（旧版
-class Config 已废弃）。
+统一 API 响应包裹结构，使用 Pydantic 2.x 的 `model_config`。
 
 响应约定：
     { "code": 200, "message": "success", "data": {...} }

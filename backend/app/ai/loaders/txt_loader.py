@@ -2,8 +2,8 @@
 TXT 文档加载器
 ==============
 
-纯文本加载。改进点：自动识别编码，避免非 UTF-8 的 txt 直接抛
-UnicodeDecodeError（旧代码硬编码 utf-8，遇到 GBK 文件就失败）。
+纯文本加载。按常见中文编码依次尝试，避免非 UTF-8 的 txt 直接抛
+UnicodeDecodeError。
 """
 from __future__ import annotations
 

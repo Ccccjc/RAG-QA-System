@@ -4,22 +4,19 @@ RAG 链（RAG Chain Layer）
 
 固定「检索 → 拼接 Prompt → LLM 生成」管道。
 
-相比旧版的改进
---------------
-1. **上下文预算（防溢出）**
-   旧版把 top_k 条 chunk 无脑拼进 Prompt。当 chunk_size 较大或 top_k
-   较大时，`top_k × chunk_size` 可能轻松超过模型窗口，导致：
-     - 直接触发模型的 token 上限，答案被截断或报错
-     - 注入大量无关片段，稀释真正有用的信息，回答质量反而下降
-   这里在拼接前按分数顺序累计字符数，超出 MAX_CONTEXT_CHARS 的低分
-   片段被丢弃，保证注入的内容在预算内且都是最相关的。
+上下文预算
+----------
+把 top_k 条 chunk 无脑拼进 Prompt 是有风险的：`top_k × chunk_size` 很容易
+超过模型窗口，导致答案被截断或上游报错；注入大量无关片段还会稀释真正
+有用的信息。
 
-2. **真异步流式**
-   旧版 stream 是同步生成器，由上层用 asyncio.Queue 桥接；
-   这里 astream 直接用 LLM 的原生异步流式，无线程池搬运。
+这里按分数顺序累计字符数，超出 `MAX_CONTEXT_CHARS` 的低分片段被丢弃，
+保证注入的内容在预算内且都是最相关的。注意预算不是硬上限：
+第一条片段无论多长都会保留（见 `_format_context`）。
 
-3. **Prompt 模板沿用旧版文案**
-   RAG 提示词本身（角色设定、规则）保持不变，仅技术实现升级。
+流式
+----
+`astream` 直接用 LLM 的原生异步流式，不经队列桥接。
 """
 from __future__ import annotations
 
@@ -36,7 +33,7 @@ from app.schemas.document import DocumentChunk
 
 logger = get_logger(__name__)
 
-# RAG Prompt 模板（与旧版一致）
+# RAG Prompt 模板
 RAG_PROMPT_TEMPLATE = """你是一个企业知识库智能助手。请基于以下参考内容回答用户问题。
 
 要求：

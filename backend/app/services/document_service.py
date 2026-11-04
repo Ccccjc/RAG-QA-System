@@ -5,21 +5,12 @@
 负责文档上传 → 落盘 → 加载 → 切分 → 向量化 → 状态更新的完整入库链路，
 以及文档查询 / 删除。
 
-相比旧版的改进
---------------
-1. **异步派发用 asyncio.to_thread**
-   替代手写 `loop.run_in_executor(None, ...)`，语义更清晰（Python 3.9+）。
-
-2. **路径统一走 settings.UPLOAD_PATH（绝对路径）**
-   旧版 `Path(settings.UPLOAD_DIR).mkdir(...)` 用的是相对路径，
-   换目录启动会导致上传目录漂移。
-
-3. **文件类型校验走配置**
-   允许的扩展名从 settings.ALLOWED_EXTENSIONS 读取，不再硬编码。
-
-4. **补偿删除逻辑保留**
-   向量写成功但 DB 更新失败时回滚向量（避免孤儿向量），
-   这是旧版修过的线上 bug，逻辑原样保留。
+- 阻塞 I/O（加载、切分、向量写入）统一用 `asyncio.to_thread` 派发，
+  不阻塞事件循环
+- 路径统一走 `settings.UPLOAD_PATH`（绝对路径），换目录启动也不会漂移
+- 允许的扩展名从 `settings.ALLOWED_EXTENSIONS` 读取
+- 补偿删除：向量已写入、但 DB 更新失败时回滚已写入的向量，
+  避免留下无主的孤儿向量
 """
 from __future__ import annotations
 

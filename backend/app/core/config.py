@@ -5,26 +5,17 @@
 全应用唯一的参数来源。所有模型参数、向量库参数、文件路径、密钥均集中在此，
 业务代码不得再散落魔法值或直接从 os.environ 读取。
 
-设计要点
+基于 pydantic-settings 2.x 的 `SettingsConfigDict`：
+「环境变量 > .env 文件 > 默认值」的优先级由框架保证，
+新增配置项都带默认值，不配置也能跑。
+
+路径锚定
 --------
-1. **基于 pydantic-settings 2.x**
-   使用 `SettingsConfigDict`（旧版 `class Config` 已废弃），
-   「环境变量 > .env 文件 > 默认值」的优先级由框架保证。
+相对路径一律以 backend/ 根目录为锚点解析为绝对路径，而不是跟随进程的
+当前工作目录。否则从不同目录启动 uvicorn 时，上传目录与向量库会静默地
+指向不同位置，表现为「文档明明上传成功了，检索却查不到」。
 
-2. **路径锚定到项目根，而非当前工作目录**
-   旧实现中 `UPLOAD_DIR="./data/uploads"`、`CHROMA_PERSIST_DIR="./vector_db"`
-   都是相对路径，解析结果取决于 uvicorn 从哪个目录启动。
-   换个目录启动服务，上传的文件和向量库就会静默地换一个位置，
-   表现为「文档明明上传成功了，检索却查不到」。
-   这里所有相对路径统一以 backend/ 根目录为锚点解析为绝对路径。
-
-3. **.env 按绝对路径加载**
-   同理，`env_file=".env"` 只有在 CWD 恰好是 backend/ 时才生效，
-   这里显式指向 `BACKEND_ROOT / ".env"`。
-
-4. **保留全部旧环境变量名**
-   这是刻意为之：升级依赖不应该强迫用户重写 .env。
-   新增的配置项都带默认值，不配置也能跑。
+`.env` 同理按绝对路径加载（`BACKEND_ROOT / ".env"`），不依赖 CWD。
 """
 from __future__ import annotations
 
@@ -111,7 +102,7 @@ class Settings(BaseSettings):
     MYSQL_DATABASE: str = "rag_knowledge"
     SQLITE_DB_PATH: str = "./data/rag_knowledge.db"
 
-    # 连接池参数（旧版写死在 deps.py，这里提升为配置项）
+    # 连接池参数（仅 MySQL 生效；SQLite 用 NullPool）
     DB_POOL_SIZE: int = 5
     DB_MAX_OVERFLOW: int = 10
     DB_POOL_RECYCLE_SECONDS: int = 1800
@@ -249,8 +240,8 @@ class Settings(BaseSettings):
     # 余弦相似度下限（0~1），低于此分数的检索结果被过滤。
     # 该阈值与 VectorRetriever._distance_to_similarity 的换算方式绑定：
     # 入库与查询向量均 L2 归一化时，Chroma 返回平方欧氏距离 d，余弦 cos = 1 - d/2。
-    # 旧实现用 1/(1+d)，值域恒在 [0.2, 1.0]，0.3 等价于要求 cos < -0.167，
-    # 过滤永不触发；改为余弦语义后阈值才真正生效。
+    # 量纲不对时阈值会失效——例如按 1/(1+d) 计算，值域恒在 [0.2, 1.0]，
+    # 0.3 等价于要求 cos < -0.167，过滤永不触发。
     # 请用真实语料标定：检索时日志会打印 scores 分布，
     # 取「明显无关片段的上四分位」作为该值。
     MIN_SIMILARITY_THRESHOLD: float = 0.5
