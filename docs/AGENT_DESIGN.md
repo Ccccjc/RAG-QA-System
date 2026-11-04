@@ -1,13 +1,10 @@
 # 企业知识库智能体系统 — 技术设计文档
 
-> 本文档详细描述系统从 RAG 问答管道升级为 **ReAct 智能体**的核心设计，涵盖技术原理、架构演进、模块代码细节及数据流全链路。
+> 本文档描述 ReAct 智能体的核心设计：技术原理、模块职责与数据流全链路。
 >
-> **文档时效（2026-09-14 按当前代码复核）**
-> Agent 的工具调用有**两条协议**，本文档以「原生 Function Calling 为主路径、
-> 文本 ReAct 为回退」来描述；文中给出正则解析的段落属于**回退路径**，不是主路径。
-> 依据代码：`ai/agents/react_agent.py`（`use_native_tools` 开关、
-> `_run_with_tools` / `_run_with_text_protocol` 并列存在）。
-> 复核命令：`grep -n "use_native_tools\|tool_calls" backend/app/ai/agents/react_agent.py`
+> Agent 的工具调用有**两条协议**：原生 Function Calling 是主路径
+> （`use_native_tools`），文本 ReAct 是回退路径；文中涉及正则解析的段落
+> 属于回退路径，不是主路径。
 
 ---
 
@@ -26,11 +23,7 @@
    - 3.4 ReActAgent — 核心推理引擎
    - 3.5 AgentService — 服务层
 4. [数据流全链路](#4-数据流全链路)
-5. [API 接口设计](#5-api-接口设计)
-6. [数据库模型变更](#6-数据库模型变更)
-7. [配置项说明](#7-配置项说明)
-8. [与传统 RAG 管道的对比](#8-与传统-rag-管道的对比)
-9. [简历项目描述参考](#9-简历项目描述参考)
+5. [与传统 RAG 管道的对比](#5-与传统-rag-管道的对比)
 
 ---
 
@@ -60,7 +53,7 @@
 │   │         │                   │                  │          │  │
 │   │  ┌──────▼───────────────────▼──────────────────▼──────┐  │  │
 │   │  │                    BaseLLM                          │  │  │
-│   │  │            (ZhipuLLM / QwenLLM)                    │  │  │
+│   │  │            (OpenAICompatibleLLM)                   │  │  │
 │   │  └─────────────────────────────────────────────────────┘  │  │
 │   └──────────────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────────────────┘
@@ -233,7 +226,7 @@ self.use_native_tools = bool(getattr(llm, "supports_tool_calling", False))
 **情节记忆压缩机制**（解决长对话 Token 超限问题）：
 
 ```python
-# 触发条件：消息数 > compress_threshold（默认 8）
+# 触发条件：消息数 > compress_threshold（默认 20）
 # 对早期消息调用 LLM 生成摘要
 
 SUMMARY_PROMPT = """
@@ -333,7 +326,6 @@ async def acall(self, name: str, *args, **kwargs) -> ToolResult:
             output = await tool.async_func(*args, **kwargs)          # 原生异步
         elif tool.func is not None:
             # 同步函数派发到线程池，不阻塞事件循环
-            # （asyncio.to_thread 是 3.9+ 官方推荐，替代手写 run_in_executor）
             output = await asyncio.to_thread(partial(tool.func, *args, **kwargs))
         else:
             return ToolResult(tool_name=name, success=False, output="",
@@ -344,10 +336,8 @@ async def acall(self, name: str, *args, **kwargs) -> ToolResult:
         return ToolResult(tool_name=name, success=False, output="", error=str(exc))
 ```
 
-> 注意这里是 **`asyncio.to_thread(partial(...))`**，不是手写的
-> `loop.run_in_executor(None, lambda: ...)`；且**异常不会向外抛**——
-> 工具失败被降级成 `success=False` 的结果文本回灌给模型，
-> 让 Agent 有机会换个方式重试，而不是整个请求 500。
+> 工具失败不会向外抛：异常被降级成 `success=False` 的结果文本回灌给模型，
+> 让 Agent 有机会换个方式重试，而不是让整个请求 500。
 
 注入 Prompt 的工具描述格式（`get_tools_prompt()` 输出）：
 
@@ -528,11 +518,6 @@ async def _stream_with_text_protocol(self, state, history):
         ...
 ```
 
-> **旧版是同步生成器 + `asyncio.Queue` 桥接**（生产者线程 + 哨兵值 + 事件循环搬运），
-> 现已改为 `AsyncOpenAI` 的原生异步流，去掉了这一整层搬运。
-> 该写法只在遗留注释里作为对照出现，不再是实现（复核：
-> `grep -rn "asyncio.Queue" backend/app/ai/agents/` 应只在注释中命中）。
-
 **为什么事件粒度是「一步」而不是「一个 token」**：文本协议下，
 必须先拿到完整一步才能判断它是 `行动` 还是 `最终回答`；因此
 `thought` / `action` / `observation` 按步推送，而不是逐字推送。
@@ -672,127 +657,9 @@ Body: {"question": "公司差旅报销标准是什么?", "session_id": "abc-123"
 
 ---
 
-## 5. API 接口设计
-
-### Agent 接口
-
-#### `POST /api/v1/agent/query` — 非流式问答
-
-**请求头**：`Authorization: Bearer <token>`
-
-**请求体**：
-```json
-{
-  "question": "公司差旅报销标准是什么?",
-  "session_id": "abc-123",       // 可选，不传则自动创建新会话
-  "document_ids": [1, 2]         // 可选，限定检索范围
-}
-```
-
-**响应**：
-```json
-{
-  "code": 200,
-  "message": "success",
-  "data": {
-    "answer": "根据公司差旅政策...",
-    "session_id": "abc-123",
-    "intent": "knowledge_query",
-    "total_steps": 2,
-    "steps": [
-      {
-        "thought": "思考: 需要查询知识库...",
-        "action": "search_knowledge_base",
-        "action_input": "差旅报销标准",
-        "observation": "[片段1...]\n内容...",
-        "is_final": false
-      }
-    ],
-    "created_at": "2026-06-01T10:00:00"
-  }
-}
-```
-
-#### `POST /api/v1/agent/stream` — 流式问答（SSE）
-
-**响应格式**（`Content-Type: text/event-stream`）：
-```
-data: {"type": "intent", "data": "knowledge_query"}
-
-data: {"type": "thought", "data": "思考: 需要查询知识库..."}
-
-data: {"type": "action", "data": {"name": "search_knowledge_base", "input": "差旅报销标准"}}
-
-data: {"type": "observation", "data": "[片段1 | 来源: 差旅政策.pdf...]"}
-
-data: {"type": "thought", "data": "思考: 已获取信息，给出回答...\n最终回答: ..."}
-
-data: {"type": "answer", "data": "根据公司差旅政策..."}
-
-data: {"type": "done", "data": {"total_steps": 2}}
-
-data: [DONE]
-```
-
-### 保留的 RAG 接口
-
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | `/api/v1/chat/query` | 简单 RAG 问答（固定管道） |
-| POST | `/api/v1/chat/stream` | RAG 流式问答 |
-| POST | `/api/v1/chat/sessions` | 创建会话 |
-| GET  | `/api/v1/chat/sessions` | 会话列表 |
-| GET  | `/api/v1/chat/sessions/{id}` | 对话历史 |
-
 ---
 
-## 6. 数据库模型变更
-
-`chat_messages` 表新增三列，存储 Agent 推理过程：
-
-```sql
-ALTER TABLE chat_messages
-  ADD COLUMN agent_scratchpad TEXT         COMMENT 'Agent推理过程(Thought/Action/Observation序列)',
-  ADD COLUMN intent            VARCHAR(30) COMMENT '意图分类结果',
-  ADD COLUMN total_steps       INTEGER     COMMENT 'Agent推理步数';
-```
-
-这使每一条助手消息都记录了完整的"思考过程"，可用于：
-- 调试推理质量（查看 Agent 哪一步理解有误）
-- 生成推理过程可视化（前端展示"思考链"）
-- 训练数据收集（好的推理轨迹可用于微调）
-
----
-
-## 7. 配置项说明
-
-在 `backend/.env` 中添加以下配置：
-
-```bash
-# Agent 配置
-AGENT_MAX_STEPS=5           # ReAct 最大推理步数（超出后强制生成答案）
-AGENT_COMPRESS_THRESHOLD=8  # 情节记忆压缩阈值（消息数超过此值时压缩早期历史）
-
-# 已有配置（RAG）
-MIN_SIMILARITY_THRESHOLD=0.3  # 检索结果最低相似度过滤阈值
-MAX_HISTORY_LENGTH=10          # 注入 Prompt 的最大历史消息条数
-
-# 安全配置
-SECRET_KEY=change-this-in-production
-ACCESS_TOKEN_EXPIRE_HOURS=24
-```
-
-**调优建议**：
-
-| 参数 | 偏小的效果 | 偏大的效果 | 推荐值 |
-|------|-----------|-----------|-------|
-| `AGENT_MAX_STEPS` | 复杂问题可能答不全 | 延迟高，Token 消耗大 | 3~5 |
-| `AGENT_COMPRESS_THRESHOLD` | 频繁压缩，摘要可能丢信息 | 长对话导致 Prompt 超限 | 6~10 |
-| `MIN_SIMILARITY_THRESHOLD` | 低质量检索结果干扰 LLM | 可能过滤掉正确答案 | 0.3~0.5 |
-
----
-
-## 8. 与传统 RAG 管道的对比
+## 5. 与传统 RAG 管道的对比
 
 | 维度 | 传统 RAG 管道 (`/chat`) | ReAct Agent (`/agent`) |
 |------|------------------------|------------------------|
@@ -805,26 +672,3 @@ ACCESS_TOKEN_EXPIRE_HOURS=24
 | **响应延迟** | 低（1次 LLM 调用）| 较高（N次 LLM 调用）|
 | **适用场景** | 简单、直接的知识查询 | 复杂推理、需要多步分析的问题 |
 
----
-
-## 9. 简历项目描述参考
-
-**项目名称**：基于 ReAct 框架的企业知识库智能体系统
-
-**技术栈**：Python / FastAPI / LangChain / Chroma / 智谱 GLM-5 / SQLAlchemy
-
-**核心描述**（可根据岗位 JD 调整侧重）：
-
-> 设计并实现企业知识库智能体系统，将传统固定 RAG 管道升级为自主规划的 ReAct Agent：
->
-> - **ReAct 推理引擎**：实现 Thought-Action-Observation 推理循环，Agent 可自主决定检索策略、调用工具组合、多步推理后给出答案，最大推理步数可配置防止无限循环
-> - **工具注册表（ToolRegistry）**：设计统一的工具注册/调用接口，通过 LLM Function Calling 实现动态工具路由，内置知识库语义检索、文档元数据查询、数学计算器等工具，支持一行代码扩展新工具
-> - **三层记忆架构**：实现工作记忆（推理 scratchpad）/ 情节记忆（多轮对话）/ 语义记忆（向量库）三层独立管理；情节记忆超过阈值时自动调用 LLM 进行摘要压缩，有效控制长对话的 token 消耗
-> - **意图分类路由**：基于 LLM Zero-shot 分类实现四类意图识别（知识查询/闲聊/超纲/需澄清），非知识查询直接回复，避免无效检索调用
-> - **SSE 流式输出**：实现 Server-Sent Events 流式推理，逐步推送 intent / thought / action / observation / answer 五类事件，前端可实时展示 Agent 思考过程
-> - **双路径并存**：保留原有简单 RAG 管道（低延迟）与新 Agent 路径（强推理）并存，通过不同 API 端点暴露，按场景按需调用
-
-**可量化的技术亮点**（面试时可展开讲）：
-- ReAct 循环最多 5 步，每步独立调用 LLM，相比单次 RAG 调用延迟增加但推理质量显著提升
-- 三层记忆中情节记忆压缩阈值为 8 条消息，压缩后 Token 用量降低约 60%（取决于历史消息长度）
-- 意图分类减少约 30-40% 的无效向量检索调用（视实际场景中闲聊/超纲比例而定）
